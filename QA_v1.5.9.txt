@@ -1,0 +1,23 @@
+Smart POS v1.5.9 QA
+====================
+
+Static/source validation completed in the build environment:
+- 136 PHP files: syntax PASS
+- 156 registered controller routes: 0 missing controller methods
+- 78 render/view references: 0 missing view files
+- 81 database table definitions: 0 duplicate table names
+- 145 named foreign keys: 0 duplicate constraint names
+- app.js: syntax PASS
+- service-worker.js: syntax PASS
+- qr-generator.js: syntax PASS
+- CSS brace balance: PASS (732 / 732)
+- Installer HTTP smoke test: HTTP 200
+- French translation spot checks: WhatsApp Broadcast, Quarter, Product code, Receive Stock PASS
+- Local QR generator: generated SP0000000456 and OpenCV successfully decoded the same value
+- v1.5.9 hooks verified: Town, Quarter, optional customer VAT, WhatsApp broadcast, category quick-create, product label route, automatic barcode generation, v1.5.9 upgrader, PWA cache v1.5.9
+
+Important runtime limitation:
+This environment does not provide a live MySQL/PDO-MySQL database, so the final database-backed acceptance test must still be run on Laragon/XAMPP/Hostinger after installation/upgrade. In particular, test: create category -> create product -> print/scan code -> receive stock -> create customer with town/quarter -> prepare WhatsApp broadcast.
+
+WhatsApp behavior:
+The no-API broadcast feature does not silently send messages. It prepares a recipient queue and opens each customer's WhatsApp chat with a personalized prefilled message. The staff member confirms Send in WhatsApp.

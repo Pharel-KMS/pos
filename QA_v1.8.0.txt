@@ -1,0 +1,25 @@
+Smart POS v1.8.0 — QA Summary
+=============================
+
+Static/package validation performed in the build environment:
+- PHP syntax: 166 PHP files passed php -l.
+- Router audit: 191 routed controller actions; 0 missing controller methods.
+- View audit: 98 literal render/site_render/view references; 0 missing views.
+- Database schema: 86 CREATE TABLE definitions; 86 unique; 0 duplicates.
+- JavaScript: assets/js/app.js passed node --check.
+- Website JavaScript: assets/site/site.js passed node --check.
+- PWA service worker: passed node --check; cache name smartpos-shell-v1.8.0.
+- manifest.webmanifest: valid JSON.
+- CSS brace validation: app.css 825/825; site/style.css 676/676.
+- v1.8 schema checks: products.website_specs, product_images and website_stories are present.
+- v1.8 route checks: product gallery deletion, showcase/About media streams and story media/admin routes are present.
+- Storefront checks: rotating hero, automatic product galleries, story carousel, richer product details, About/boutique/social settings are wired.
+- Fresh install defaults identify v1.8.0; existing-database reconnect preserves the database's current app_version until the explicit upgrade is run.
+
+Upgrade validation:
+- upgrade_v1_8_0.php is administrator-only and CSRF protected.
+- The upgrade is idempotent for the new product column and tables: it checks before adding them.
+- New website settings use INSERT IGNORE so existing customized settings are not overwritten.
+
+Environment limitation:
+- No live Hostinger/MySQL credentials are available in the build environment, so production database connectivity and real browser video autoplay must be confirmed on the target hosting account/device.

@@ -1,0 +1,8 @@
+Smart POS v1.5.1 profile shortcut QA
+- All PHP files linted: 117
+- JavaScript/service worker syntax: PASS
+- Top-right signed-in user name/avatar links to /profile: PASS
+- GET /profile route present: PASS
+- POST /profile route present: PASS
+- Profile edit controller/view retained: PASS
+- PWA cache bumped to smartpos-shell-v1.5.1: PASS

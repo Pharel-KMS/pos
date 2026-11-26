@@ -1,0 +1,19 @@
+# Données MySQL locales — ne jamais publier
+mysql-data/
+
+# Stockage / logs / cache
+storage/
+*.log
+
+# Fichiers de configuration sensibles
+.env
+.env.local
+config/*.php
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+Thumbs.db
+.DS_Store

@@ -1,0 +1,19 @@
+Smart POS v1.7.1 — QA Summary
+=============================
+
+Static/package validation performed in the build environment:
+- PHP syntax: 164 PHP files passed php -l.
+- Router audit: 184 routed controller actions; 0 missing controller methods.
+- View audit: 100 literal render/site_render references; 0 missing views.
+- Database schema: 84 CREATE TABLE definitions; 84 unique; 0 duplicates.
+- JavaScript: assets/js/app.js passed node --check.
+- Website JavaScript: assets/site/site.js passed node --check.
+- PWA service worker: passed node --check; cache name smartpos-shell-v1.7.1.
+- manifest.webmanifest: valid JSON.
+- CSS brace validation: app.css 816/816; site/style.css 516/516.
+- Hostinger installer: shared-hosting branch does not execute CREATE DATABASE; CREATE DATABASE exists only in the explicit Local/VPS branch.
+- Installer checks PDO MySQL, config writeability, storage writeability, live SELECT 1, server version and temporary InnoDB table create/drop permissions.
+- Theme engine: Ritzy Rose, Sapphire Luxe, Emerald Noir, Royal Plum, Coral Night and Aqua Electric implemented for POS and public website.
+
+Environment limitation:
+- The build environment exposes PDO core but not PDO MySQL and has no live Hostinger/MySQL credentials. A real Hostinger database transaction cannot therefore be executed here. Use the installer TEST DATABASE step on the target Hostinger account for the final live connectivity check.

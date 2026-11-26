@@ -1,0 +1,29 @@
+Smart POS v1.5.7 QA
+====================
+
+Completed in build environment:
+- 124 PHP files passed php -l syntax validation.
+- assets/js/app.js passed node --check.
+- manifest.webmanifest parsed as valid JSON.
+- 142 controller-backed routes checked; 0 missing controller methods.
+- 71 render/view references checked; 0 missing view files.
+- Sell/POS sample render verified customer selector, search/scan controls, category strip, product cards, cart panel, live mobile basket dock, POS View menu and payment link.
+- CSS opening/closing brace count balanced.
+- New v1.5.7 English/French translation keys verified.
+- PHP built-in-server smoke test: install.php HTTP 200, favicon HTTP 200, app.css HTTP 200.
+
+v1.5.7 functionality checked in source:
+- Admin Settings form accepts company logo file upload using multipart/form-data.
+- Logo upload validates JPG/PNG/WEBP and maximum 4 MB.
+- Logo can be replaced or removed.
+- Logo is exposed in application header, login, retail/hospitality receipts, shift/storekeeper printouts, voucher print and generic report print header.
+- Mobile Sell defaults to compact cards and preserves visible stock quantity.
+- POS View menu can toggle compact cards, product pictures, stock quantity and categories per device.
+- Mobile basket dock remains fixed above bottom navigation and shows live item count, total and most recently added product.
+- Mobile basket drawer opens without requiring page scroll.
+- Product tap, QR/barcode scan and cart quantity update refresh the visible cart via AJAX without full Sell-page reload.
+- Landscape Android/tablet view uses a products + basket split layout.
+- Existing POS Full Screen mode remains compatible with the basket dock/drawer.
+
+Environment limitation:
+- This environment does not provide a configured MySQL/MariaDB application database for a full end-to-end transaction test. Run final acceptance on Laragon/XAMPP with a database backup before live use.

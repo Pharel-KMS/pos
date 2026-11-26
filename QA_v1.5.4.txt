@@ -1,0 +1,11 @@
+Smart POS v1.5.4 QA checklist
+- Customer birthday reminder helper calculates upcoming birthdays across year end.
+- Walk-in Customer excluded.
+- Admin/Manager/Customer Care header reminder count wired.
+- Dashboard birthday attention wired.
+- Customer Care upcoming birthday list wired.
+- Customer profile birthday edit field wired to existing customer save action.
+- Admin setting supports reminder enable/disable and 0–60 day window.
+- Fresh installer defaults birthday reminders to ON / 7 days.
+- Existing database upgrade utility included.
+- PWA cache key bumped to v1.5.4.

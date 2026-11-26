@@ -1,0 +1,30 @@
+Smart POS v1.5.6 QA
+===================
+
+Requested change:
+- Add application copyright.
+- Add "Developed by Abongkeyung Landea Fungeh".
+
+Implemented:
+- Main application footer: PASS
+- Login screen credit: PASS
+- Installer credit: PASS
+- Upgrade screen credit: PASS
+- Friendly error page credit: PASS
+- Unhandled-exception page credit: PASS
+- English wording: PASS
+- French wording: PASS
+- Current year generated dynamically: PASS
+- POS full-screen/focus mode hides footer: PASS
+- Customer receipts remain business-focused: PASS
+- Fresh-install app_version = 1.5.6: PASS
+- PWA cache key = smartpos-shell-v1.5.6: PASS
+
+Validation:
+- 123 PHP files passed php -l
+- assets/js/app.js passed node --check
+- service-worker.js passed node --check
+- manifest.webmanifest parsed successfully
+- Installer English HTTP smoke test: PASS
+- Installer French HTTP smoke test: PASS
+- No database schema migration required

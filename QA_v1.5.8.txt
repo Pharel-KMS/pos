@@ -1,0 +1,48 @@
+Smart POS v1.5.8 QA RESULTS
+============================
+
+Feature under test
+------------------
+Layaway Payment / Pay Small Small & Collect Later
+French: Payer petit à petit, retirer après paiement complet
+
+Static/build validation
+-----------------------
+PASS - 131 PHP files passed php -l syntax validation.
+PASS - 148 routed controller actions checked; 0 missing controller methods.
+PASS - 74 controller/helper view references checked; 0 missing views.
+PASS - 79 CREATE TABLE definitions checked; 0 duplicate table definitions.
+PASS - assets/js/app.js passed node --check.
+PASS - service-worker.js passed node --check.
+PASS - manifest.webmanifest parsed as valid JSON.
+PASS - installer HTTP smoke test returned 200.
+PASS - French installer HTTP smoke test returned 200.
+PASS - browser favicon reference present on installer.
+PASS - PWA cache key is smartpos-shell-v1.5.8.
+
+Layaway integration checks
+--------------------------
+PASS - layaway_plans schema is present.
+PASS - sales status supports layaway and layaway_ready.
+PASS - Walk-in Customer is blocked from Layaway Payment.
+PASS - registered customer is required before the layaway can be created.
+PASS - initial deposit can use one or several enabled payment methods.
+PASS - later installments can use one or several enabled payment methods.
+PASS - installment/deposit payments use the normal Smart POS payment engine and therefore flow into shift reconciliation by payment method.
+PASS - layaway reserved quantities are deducted from normal POS available stock.
+PASS - stock transfers respect layaway reserved quantities.
+PASS - products are not physically deducted from stock at deposit/installment time.
+PASS - product collection is blocked until the layaway balance reaches zero.
+PASS - stock is deducted when authorized product collection is confirmed.
+PASS - printable layaway plan/payment history is present.
+PASS - printable receipt for the deposit and each installment is present.
+PASS - layaway history is included in the customer profile.
+PASS - accounting report includes layaway deposits held and outstanding balances.
+PASS - stock report includes layaway-reserved quantity/value.
+PASS - Settings and fresh-install toggles are present.
+PASS - English/French layaway wording is included, including the exact French phrase requested.
+PASS - v1.5.7 -> v1.5.8 upgrade utility is present.
+
+Important environment limitation
+--------------------------------
+This build environment has PDO core but no PDO database drivers/MySQL server. A real MySQL-backed end-to-end test (create registered customer -> open shift -> reserve product -> deposit -> installments -> full payment -> collection -> shift reconciliation) could not be executed here. Run that acceptance test on Laragon/XAMPP/MySQL before production use.

@@ -1,0 +1,29 @@
+Smart POS v1.8.1 — Product Slider Hotfix QA
+Date: 2026-08-28
+
+Source reviewed
+- Supplied sample: RitzyHair_Stylish_v4_VideoSetup(2).zip
+- Ported pattern: one product-media viewport, one slide-track per card, independent per-card index/timer, translateX/translate3d by 100%, and dot-state updates.
+
+Fix validation
+- Product card HTML keeps all angle shots inside one gallery track per product.
+- Each gallery shot has flex-basis/min-width/max-width 100%, preventing shots from compressing or appearing packed side-by-side.
+- Default card autoplay: 2400 ms + random 0–800 ms, matching the sample timing approach.
+- Each product owns an independent timer; cards do not depend on one shared slide index.
+- Clickable dots select individual product shots.
+- Front page defaults to 4 products; Shop page remains a 3-column desktop catalog.
+- Product detail gallery also enforces one 100% slide at a time and auto-advances at 2600 ms.
+- Site CSS/JS cache-busting uses file modification timestamps.
+- PWA shell cache bumped to smartpos-shell-v1.8.1.
+
+Automated checks
+- PHP files linted: 167; PASS.
+- assets/site/site.js: node --check PASS.
+- assets/js/app.js: node --check PASS.
+- service-worker.js: node --check PASS.
+- assets/site/style.css brace balance: PASS.
+- Static rendered test product: 1 slider track, 4 shots, 4 dots; PASS.
+- upgrade_v1_8_1.php is cumulative for v1.7.1/v1.8.0 storefront schema/settings.
+
+Environment limitation
+- A live Hostinger/MySQL browser session is not available in this build container, so production media URLs, server permissions and real uploaded photos must still be verified after installation.

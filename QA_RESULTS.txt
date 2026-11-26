@@ -1,0 +1,21 @@
+Smart POS v1.6.0 QA Results
+===========================
+
+Static validation completed in the build environment:
+- PHP syntax: 157 PHP files passed `php -l`.
+- Routes: 179 routed controller actions checked; 0 missing controller methods.
+- Views: 93 render/view/site_render references checked; 0 missing view files.
+- Database schema: 84 CREATE TABLE definitions; 0 duplicate table definitions.
+- Website schema: website_orders, website_order_items and website_messages present.
+- Product website fields: website_visible, website_featured, website_description, website_sort_order present.
+- JavaScript syntax: application JS, website JS and service worker passed Node syntax checks.
+- PWA manifest: JSON parse passed.
+- Installer smoke test: install.php returned HTTP 200 using the local PHP server.
+- Uninstalled root smoke test: index.php correctly redirected to install.php.
+- Supplied website design check: original RitzyHair style.css is preserved as the exact prefix of the integrated site stylesheet, with Smart POS integration CSS appended.
+- Supplied fallback logo check: integrated RitzyHair fallback logo is byte-identical to the uploaded website logo.
+- Public Site Setup check: no Site Setup link remains on public website views; Staff Login occupies the footer Quick Links position.
+- Admin Website Setup routes require the `admin` role.
+
+Environment limitation:
+PDO core is present, but PDO MySQL/MySQL server is unavailable in this execution environment. A full database-backed end-to-end test (website checkout → reservation → staff payment → sale → stock deduction → reconciliation/reporting) must be acceptance-tested on Laragon/XAMPP/MySQL before production use.

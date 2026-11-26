@@ -1,0 +1,22 @@
+Smart POS v1.8.2 — Smart Simple Storefront QA
+
+Automated static checks
+- 168 PHP files linted successfully with PHP -l.
+- assets/site/site.js passes node --check.
+- assets/js/app.js passes node --check.
+- service-worker.js passes node --check.
+- Site and POS CSS brace counts are balanced.
+- /quick-order route is mapped to SiteController::quickOrder.
+- Retail product cards use Add to Shopping List and AJAX list updates.
+- Product detail contains the 3-step Quick Order wizard.
+- Shopping List page contains the 3-step list-order wizard.
+- Contact page contains a 2-step contact wizard.
+- Social icon helper includes Facebook, Instagram, TikTok, WhatsApp, YouTube and X.
+- Theme registry now contains 21 themes (6 existing + 15 new).
+- v1.8.2 upgrade is cumulative for v1.7.1/v1.8.0/v1.8.1 storefront schema/settings.
+- PWA cache name is smartpos-shell-v1.8.2.
+
+Production checks still required after deployment
+- Confirm real Hostinger/MySQL order creation and stock locking with the live database.
+- Confirm mobile autoplay policies and product image upload permissions on the production domain.
+- Confirm the admin-entered social URLs and manual EUR/USD reference rates are correct for the business.

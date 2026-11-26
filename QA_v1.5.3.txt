@@ -1,0 +1,15 @@
+Smart POS v1.5.3 QA checklist
+
+- Retail POS customer selector present inside Sell workspace
+- Walk-in Customer uses a real customer ID
+- Customer selection route registered
+- Retail checkout always falls back to a valid Walk-in Customer
+- Held sales preserve customer
+- Resumed held sales restore customer selection
+- Debt blocked for Walk-in Customer
+- Visible category filters present
+- Category selection persists across POS redirects
+- Product cards retain image/name/category/price/stock quantity/out-of-stock protection
+- Full-screen POS still contains customer, search/scan, categories, products, cart and payment action
+- PWA cache key bumped to v1.5.3
+- Database upgrade script included

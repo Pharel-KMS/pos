@@ -1,0 +1,19 @@
+Smart POS v1.5.5 QA checklist
+
+PASS - 122 PHP files passed php -l syntax validation.
+PASS - 142 routed controller actions checked; 0 missing controller methods.
+PASS - 70 literal render/view references checked; 0 missing view files.
+PASS - 1,134 static UI strings/attributes extracted from views + installer; 0 missing from the full EN→FR translation memory.
+PASS - 161 literal controller/core user messages checked; 0 missing exact translations.
+PASS - 25 user-facing JavaScript literals checked; 0 missing exact translations.
+PASS - French installer smoke test rendered French business setup, business type, Smart POS principle and NEXT button.
+PASS - Translation runtime test translated visible text, title attributes and placeholders.
+PASS - assets/js/app.js passed node --check.
+PASS - service-worker.js passed node --check.
+PASS - manifest.webmanifest parsed as valid JSON.
+PASS - PWA cache key bumped to smartpos-shell-v1.5.5.
+PASS - fresh installer records app_version 1.5.5.
+PASS - upgrade_v1_5_5.php included; no database schema migration required.
+
+Environment limitation:
+PDO MySQL/MySQL is not available in this execution environment, so a live database-backed end-to-end login/sale/payment/reconciliation test was not run here. Run final acceptance on Laragon/XAMPP before production use.

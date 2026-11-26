@@ -1,0 +1,16 @@
+Smart POS v1.6.1 QA
+===================
+
+Static validation completed in the build environment:
+- PHP syntax: 158 PHP files passed.
+- Routes: 181 routed controller actions checked; 0 missing controller methods.
+- View references: 80 references checked; 0 missing views.
+- JavaScript syntax: app.js, site.js and service-worker.js passed Node syntax checks.
+- Manifest JSON: valid.
+- Public copy audit: removed “Website and POS use one inventory”, French equivalent, “Staff Login”, “Staff sign in”, and “Connexion personnel” from the public website copy.
+- Website media wiring: /site-media/video and /site-media/poster routes present; configured media path is constrained to storage/uploads/site; video stream supports HTTP byte ranges.
+- Theme audit: POS final theme overrides contain website palette #f23f86, #1b2233 and #f7f9fc.
+- PWA start URL: public website root.
+
+Important deployment check:
+A real uploaded MP4 should be tested on the target Laragon/Hostinger server because PHP upload limits and video codec support are host/browser dependent. Website Setup now exposes the effective PHP upload_max_filesize value and a TEST VIDEO FILE button to make this easy to diagnose.

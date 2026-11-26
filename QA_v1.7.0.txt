@@ -1,0 +1,28 @@
+Smart POS v1.7.0 QA
+Generated: 2026-08-27 23:45:06 UTC
+
+PHP_FILES=163
+PHP_LINT=PASS
+APP_JS=PASS
+SITE_JS=PASS
+SERVICE_WORKER_JS=PASS
+ROUTES=184 ROUTE_MISSING=0
+VIEW_REFS=98 VIEW_MISSING=0
+SCHEMA_TABLES=84 UNIQUE_TABLES=84 DUPLICATES=0
+SITE_TRANSLATION_KEYS=153 MISSING_FR_PAIRS=0
+MANIFEST=OK
+CHECK hospitality site switch=PASS
+CHECK menu route=PASS
+CHECK my-order route=PASS
+CHECK allocate route=PASS
+CHECK hospitality statuses=PASS
+CHECK public token=PASS
+CHECK per-item reservation location=PASS
+CHECK cashier still-adding payment lock=PASS
+CHECK waiter online orders menu=PASS
+CHECK auto refresh queue=PASS
+CHECK pwa cache 1.7.0=PASS
+CHECK installer version 1.7.0=PASS
+CHECK upgrade utility=PASS
+PDO_DRIVERS=none
+MYSQL_END_TO_END=NOT_RUN (execution environment has no PDO MySQL driver/MySQL server)

@@ -1,0 +1,13 @@
+Smart POS v1.8.3 — Mobile Icon Scale QA
+
+Checks:
+- Public-site .ui-icon default: 20x20 px.
+- Button .ui-icon: 18x18 px.
+- Mobile hamburger menu icons: 20x20 px.
+- Mobile menu rows: >=44 px touch height.
+- Mobile dock icons: 20x20 px; dock row >=48 px.
+- About social icons: 20 px inside 44 px tap targets on phones.
+- Contact/social/address icons: 18–20 px on phones.
+- Footer social brand marks: 18 px inside 34 px buttons on phones.
+- Service worker cache: smartpos-shell-v1.8.3.
+- No schema migration required.

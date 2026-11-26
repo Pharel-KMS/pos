@@ -1,0 +1,16 @@
+Smart POS v1.5.2 QA
+
+PASS - 117 PHP files syntax checked with php -l
+PASS - assets/js/app.js syntax checked with node --check
+PASS - service-worker.js syntax checked with node --check
+PASS - manifest.webmanifest JSON validation
+PASS - 141 routed controller actions checked; 0 missing controller methods
+PASS - 71 controller render/view references checked; 0 missing views
+PASS - ui_icon() helper renders SVG markup
+PASS - application view/navigation emoji-glyph scan completed; professional SVG icons used
+PASS - service-worker cache key is smartpos-shell-v1.5.2
+PASS - Sell includes data-pos-fullscreen focus-mode control
+PASS - Auth::requireLogin validates current session user against users table
+PASS - Cashier shift opening validates active user before INSERT into shifts
+
+Environment limitation: no PDO MySQL driver/MySQL server is available in this build environment, so the database-backed start-shift transaction cannot be executed end-to-end here. The FK failure path has been corrected at the authentication and shift-write layers and should be acceptance-tested once on Laragon/XAMPP after deployment.

@@ -1,0 +1,15 @@
+<?php
+$hospitality=business_mode()==='hospitality';$business=(string)setting('business_name','Smart POS');$aboutTitle=trim((string)setting('website_about_title','About Us'))?:site_t('about_title');$aboutText=trim((string)setting('website_about_text',''));if($aboutText==='')$aboutText=$hospitality?site_t('hospitality_about_text'):site_t('about_text');$aboutImage=website_about_image_url();$socials=website_social_links();
+$bHeading=trim((string)setting('website_boutique_heading','Visit Our Boutique'))?:'Visit Our Boutique';$bName=trim((string)setting('website_boutique_name',''))?:$business;$address=trim((string)setting('website_contact_address',''));$bNote=trim((string)setting('website_boutique_note',''));$map=trim((string)setting('website_boutique_map_url',''));if(!preg_match('#^https?://#i',$map))$map='';
+?>
+<main class="about-screenshot-page smart-simple-page">
+  <section class="section"><div class="container about-screenshot-wrap">
+    <article class="about-pink-card smart-simple-card">
+      <p class="smart-section-kicker"><?=site_language()==='fr'?'NOTRE HISTOIRE':'OUR STORY'?></p><h1><?=e($aboutTitle)?></h1><p><?=nl2br(e($aboutText))?></p>
+      <?php if($socials):?><h2><?=site_language()==='fr'?'Suivez-nous':'Follow us on'?></h2><small><?=site_language()==='fr'?'Touchez une icône pour ouvrir la page officielle.':'Tap an icon to open the official page.'?></small><div class="about-social-row brand-social-row"><?php foreach($socials as $network=>$social):?><a class="social-brand social-<?=e($network)?>" href="<?=e($social['url'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=e($social['label'])?>" title="<?=e($social['label'])?>"><?=social_brand_icon($network)?><span><?=e($social['label'])?></span></a><?php endforeach;?></div><?php endif;?>
+    </article>
+
+    <div class="boutique-heading"><p class="smart-section-kicker"><?=site_language()==='fr'?'NOUS TROUVER':'FIND US'?></p><h2><?=e($bHeading)?></h2><p><?=site_language()==='fr'?'Touchez la carte pour lancer l’itinéraire.':'Tap the location card to open directions.'?></p></div>
+    <article class="boutique-location-card"><?php if($aboutImage):?><div class="boutique-cover"><img src="<?=e($aboutImage)?>" alt="<?=e($bName)?>"><span>Salon Preview</span></div><?php else:?><div class="boutique-cover boutique-cover-placeholder"><span><?=e($business)?></span></div><?php endif;?><div class="boutique-location-body"><div class="boutique-kicker">📍 DOUALA · CAMEROON</div><h3><?=e($bName)?></h3><?php if($bNote!==''):?><p class="boutique-note"><?=e($bNote)?></p><?php endif;?><div class="boutique-address"><small><?=site_language()==='fr'?'ADRESSE':'PRECISE ADDRESS'?></small><strong><?=e($address?:'Set the boutique address in Website Studio')?></strong></div><?php if($map):?><a class="boutique-map-link btn btn-primary" href="<?=e($map)?>" target="_blank" rel="noopener noreferrer"><?=ui_icon('map-pin')?> <?=site_language()==='fr'?'Ouvrir l’itinéraire':'Open Directions'?></a><?php endif;?></div></article>
+  </div></section>
+</main>
