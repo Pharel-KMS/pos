@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 use SmartPOS\Core\Auth;
 use SmartPOS\Core\CSRF;
 use SmartPOS\Core\Database;
@@ -83,6 +83,7 @@ function ui_icon(string $name, string $class = 'ui-icon'): string
         'eye' => '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
         'phone' => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9Z"/>',
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+        'x' => '<path d="m9 9 6 6M15 9l-6 6"/>',
         'circle' => '<circle cx="12" cy="12" r="8"/>'
     ];
     $body = $icons[$name] ?? $icons['circle'];
