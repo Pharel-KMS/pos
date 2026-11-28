@@ -197,7 +197,7 @@ $route = "/" . trim((string) ($_GET["route"] ?? "/"), "/");
     <link rel="shortcut icon" href="<?= e(asset("icons/favicon.ico")) ?>">
     <link rel="manifest" href="<?= e(manifest_url()) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset("icons/apple-touch-icon.png")) ?>">
-    <link rel="stylesheet" href="<?= e(asset("css/style.css?v=1")) ?>">
+    <link rel="stylesheet" href="<?= e(asset("css/style.css?v=3")) ?>">
 
 </head>
 <body data-pos-sounds="<?= e(setting("pos_sounds", "1")) ?>" data-route="<?= e($route) ?>">
@@ -239,8 +239,10 @@ $route = "/" . trim((string) ($_GET["route"] ?? "/"), "/");
             </div>
         </header>
         <aside class="sidebar" id="smartposSidebar" role="navigation" aria-hidden="true">
-            <div class="sidebar-inner">
+            <div class="sidebar-header">
                 <button type="button" class="sidebar-close-btn" data-sidebar-close-btn aria-label="Fermer le menu"><?= ui_icon("x") ?></button>
+            </div>
+            <div class="sidebar-inner">
                 <?php foreach ($desktopNav as [$href, $label, $ico]): ?>
                     <a class="sidebar-nav-link <?= active_route(strtok($href, "?")) ? "active" : "" ?>" href="<?= e(url($href)) ?>" data-sidebar-link>
                         <span class="nav-icon" aria-hidden="true"><?= ui_icon($ico) ?></span>
