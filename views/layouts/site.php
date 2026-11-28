@@ -48,12 +48,7 @@ $listLabel=$hospitality?site_t('order_basket'):site_t('shopping_list');$listIcon
   <div class="container footer-bottom"><span>© <?=e(date('Y'))?> <?=e($business)?>. <?=e(site_t('copyright'))?></span></div>
 </footer>
 
-<nav class="site-mobile-dock" aria-label="Quick navigation">
-  <a href="<?=e(site_url('/'))?>" class="<?=$route==='/'?'active':''?>"><?=ui_icon('home')?><span><?=e(site_t('home'))?></span></a>
-  <a href="<?=e(site_url($hospitality?'/menu':'/shop'))?>" class="<?=str_starts_with($route,$hospitality?'/menu':'/shop')||str_starts_with($route,'/site-product')?'active':''?>"><?=ui_icon($hospitality?'book-open':'shopping-bag')?><span><?=e($hospitality?site_t('menu'):site_t('shop'))?></span></a>
-  <a href="<?=e(site_url('/cart'))?>" class="dock-list <?=$route==='/cart'?'active':''?>"><?=ui_icon($listIcon)?><span><?=e($hospitality?site_t('order_basket'):site_t('shopping_list'))?></span><b data-list-count><?=e($cartCount)?></b></a>
-  <a href="<?=e(site_url('/contact'))?>" class="<?=$route==='/contact'?'active':''?>"><?=ui_icon('phone')?><span><?=e(site_t('contact'))?></span></a>
-</nav>
 <div class="toast" data-site-toast role="status" aria-live="polite"></div>
 <script src="<?=e(site_asset('js/script.js'))?>"></script>
 </body></html>
+
