@@ -375,7 +375,7 @@ function render(string $name, array $data = []): void
 function active_route(string $prefix): bool
 {
     $route = '/' . trim((string)($_GET['route'] ?? '/'), '/');
-    return $route === $prefix || str_starts_with($route, rtrim($prefix, '/') . '/');
+    return $route === $prefix;
 }
 function code(string $prefix): string { return $prefix . '-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 6)); }
 function today_range(): array { return [date('Y-m-d 00:00:00'), date('Y-m-d 23:59:59')]; }

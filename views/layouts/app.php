@@ -180,6 +180,31 @@ foreach ($flattenedMore as $item) {
     $nav[] = $item;
 }
 
+// Remove duplicate menu items (same href) keeping first occurrence
+$seen = [];
+$uniqueNav = [];
+foreach ($desktopNav as $item) {
+    $href = $item[0];
+    $path = strtok($href, "?");
+    if (!isset($seen[$path])) {
+        $seen[$path] = true;
+        $uniqueNav[] = $item;
+    }
+}
+$desktopNav = $uniqueNav;
+
+$seen = [];
+$uniqueNav = [];
+foreach ($nav as $item) {
+    $href = $item[0];
+    $path = strtok($href, "?");
+    if (!isset($seen[$path])) {
+        $seen[$path] = true;
+        $uniqueNav[] = $item;
+    }
+}
+$nav = $uniqueNav;
+
 $route = "/" . trim((string) ($_GET["route"] ?? "/"), "/");
 ?>
 <!doctype html>
@@ -279,4 +304,5 @@ $route = "/" . trim((string) ($_GET["route"] ?? "/"), "/");
     <script src="<?= e(asset("js/script.js?v=5")) ?>"></script>
 </body>
 </html>
+
 
