@@ -239,8 +239,8 @@ $route = "/" . trim((string) ($_GET["route"] ?? "/"), "/");
             </div>
         </header>
         <aside class="sidebar" id="smartposSidebar" role="navigation" aria-hidden="true">
-            <button type="button" class="sidebar-close-btn" data-sidebar-close-btn aria-label="Fermer le menu"><?= ui_icon("x") ?></button>
             <div class="sidebar-inner">
+                <button type="button" class="sidebar-close-btn" data-sidebar-close-btn aria-label="Fermer le menu"><?= ui_icon("x") ?></button>
                 <?php foreach ($desktopNav as [$href, $label, $ico]): ?>
                     <a class="sidebar-nav-link <?= active_route(strtok($href, "?")) ? "active" : "" ?>" href="<?= e(url($href)) ?>" data-sidebar-link>
                         <span class="nav-icon" aria-hidden="true"><?= ui_icon($ico) ?></span>
