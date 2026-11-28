@@ -6,7 +6,7 @@ $listLabel=$hospitality?site_t('order_basket'):site_t('shopping_list');$listIcon
 <html lang="<?=e($lang)?>" data-theme="<?=e(color_theme())?>">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="<?=e(theme_meta_color())?>">
-  <title><?=e($title??$business)?> — <?=e($business)?></title><link rel="icon" href="<?=e($logo)?>"><link rel="stylesheet" href="<?=e(site_asset('css/style.css'))?>">
+  <title><?=e($title??$business)?> â€” <?=e($business)?></title><link rel="icon" href="<?=e($logo)?>"><link rel="stylesheet" href="<?=e(site_asset('css/style.css'))?>">
 </head>
 <body data-page="<?=e($bodyPage)?>" data-site-mode="<?=$hospitality?'hospitality':'retail'?>">
 <header class="site-header">
@@ -41,11 +41,11 @@ $listLabel=$hospitality?site_t('order_basket'):site_t('shopping_list');$listIcon
 <footer class="footer">
   <div class="container footer-main">
     <div class="footer-col"><a class="brand" href="<?=e(site_url('/'))?>"><img src="<?=e($logo)?>" alt=""><span class="brand-name"><?=e($business)?></span></a><p><?=e($hospitality?site_t('hospitality_footer'):site_t('premium_wigs'))?></p><?php if($socials):?><div class="footer-socials brand-social-row"><?php foreach($socials as $network=>$social):?><a class="social-brand social-<?=e($network)?>" href="<?=e($social['url'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=e($social['label'])?>" title="<?=e($social['label'])?>"><?=social_brand_icon($network)?></a><?php endforeach;?></div><?php endif;?></div>
-    <div class="footer-col"><h4><?=e(site_t('quick_links'))?></h4><a href="<?=e(site_url('/'))?>"><?=e(site_t('home'))?></a><?php if($hospitality):?><a href="<?=e(site_url('/menu'))?>"><?=e(site_t('menu'))?></a><a href="<?=e(site_url('/my-order'))?>"><?=e(site_t('my_order'))?></a><?php else:?><a href="<?=e(site_url('/shop'))?>"><?=e(site_t('shop'))?></a><a href="<?=e(site_url('/cart'))?>"><?=e(site_t('shopping_list'))?></a><?php endif;?><a href="<?=e(site_url('/about'))?>"><?=e(site_t('about'))?></a><a href="<?=e(site_url('/contact'))?>"><?=e(site_t('contact'))?></a><a class="staff-login-link" href="<?=e(site_url('/login'))?>"><?=ui_icon('log-in')?> <?=e(\SmartPOS\Core\Auth::check()?site_t('open_pos'):site_t('staff_login'))?></a></div>
+    <div class="footer-col"><h4><?=e(site_t('quick_links'))?></h4><a href="<?=e(site_url('/'))?>"><?=e(site_t('home'))?></a><?php if($hospitality):?><a href="<?=e(site_url('/menu'))?>"><?=e(site_t('menu'))?></a><a href="<?=e(site_url('/my-order'))?>"><?=e(site_t('my_order'))?></a><?php else:?><a href="<?=e(site_url('/shop'))?>"><?=e(site_t('shop'))?></a><a href="<?=e(site_url('/cart'))?>"><?=e(site_t('shopping_list'))?></a><?php endif;?><a href="<?=e(site_url('/about'))?>"><?=e(site_t('about'))?></a><a href="<?=e(site_url('/contact'))?>"><?=e(site_t('contact'))?></a></div>
     <div class="footer-col"><h4>CONTACT</h4><?php if($email):?><span><?=e($email)?></span><?php endif;?><?php if($phone):?><span><?=e($phone)?></span><?php endif;?><?php if($address):?><span><?=e($address)?></span><?php endif;?></div>
     <div class="footer-col"><h4><?=site_language()==='fr'?'SERVICE CLIENT':'CUSTOMER SERVICE'?></h4><span><?=e($hospitality?site_t('table_service'):site_t('personal_care'))?></span><span><?=e($hospitality?site_t('order_from_phone'):site_t('personal_care_sub'))?></span></div>
   </div>
-  <div class="container footer-bottom"><span>© <?=e(date('Y'))?> <?=e($business)?>. <?=e(site_t('copyright'))?></span><span><?=e(site_t('developed_by'))?> <strong>Abongkeyung Landea Fungeh</strong></span></div>
+  <div class="container footer-bottom"><span>© <?=e(date('Y'))?> <?=e($business)?>. <?=e(site_t('copyright'))?></span></div>
 </footer>
 
 <nav class="site-mobile-dock" aria-label="Quick navigation">

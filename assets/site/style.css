@@ -1,4 +1,4 @@
-
+﻿
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 
 :root{
@@ -36,7 +36,7 @@ img{max-width:100%;display:block}
 
 .site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-bottom:1px solid rgba(15,30,55,.07)}
 .navbar{height:72px;display:flex;align-items:center;justify-content:space-between;gap:28px}
-.brand{display:flex;align-items:center;gap:11px;min-width:max-content}
+.brand{flex-direction:row;display:flex;align-items:center;gap:11px;min-width:max-content}
 .brand img{width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:0 6px 18px rgba(242,63,134,.18)}
 .brand-name{font-family:var(--serif);font-size:1.45rem;font-weight:700;background:linear-gradient(90deg,#ef2d79,#ff93bc);-webkit-background-clip:text;color:transparent}
 .desktop-nav{display:flex;align-items:center;gap:5px;margin-left:auto}
@@ -110,7 +110,7 @@ background-size:48px 48px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),t
 .promo-visual{height:300px;position:relative}.promo-ring{position:absolute;border-radius:50%;border:1px solid rgba(242,63,134,.18)}.promo-ring.r1{width:290px;height:290px;right:4%;top:0}.promo-ring.r2{width:220px;height:220px;right:14%;top:35px}.promo-chip{position:absolute;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow-soft);font-weight:700}.pc1{right:27%;top:70px}.pc2{right:1%;bottom:48px}.pc3{left:6%;bottom:72px;color:var(--pink)}
 
 .footer{background:var(--navy);color:#fff;margin-top:70px}.footer-main{padding:48px 0;display:grid;grid-template-columns:1.4fr .8fr 1fr 1fr;gap:46px}.footer .brand-name{color:#fff;background:none;-webkit-text-fill-color:initial}.footer p,.footer a,.footer span{font-size:.78rem;color:#9fb0cf}.footer a:hover{color:#fff}.footer-col{display:flex;flex-direction:column;gap:8px}.footer-col h4{font-family:var(--serif);font-size:.95rem;margin:0 0 10px}.social-row{display:flex;gap:8px}.social{width:36px;height:36px;border-radius:11px;background:#1b2942;display:grid;place-items:center;color:#b9c4d9}.social:hover{background:var(--pink);color:#fff}
-.footer-bottom{border-top:1px solid #1b2942;padding:14px 0;display:flex;justify-content:space-between;color:#667896;font-size:.7rem}
+.footer-bottom{border-top:1px solid #1b2942;padding:14px 0;display:flex;justify-content:center;color:#667896;font-size:.7rem}
 
 /* Page shell */
 .page-hero{padding:64px 0 34px;background:linear-gradient(180deg,#fff,#f7f9fc)}.page-title{font-size:3.7rem}.page-sub{color:var(--muted);max-width:650px}
@@ -522,7 +522,7 @@ body[data-site-mode="hospitality"]{background:#fffafc}
 @media(max-width:640px){.hospitality-hero{min-height:auto;padding:70px 0 44px}.hospitality-hero .hero-copy h1{font-size:46px}.hospitality-hero-card{padding:20px}.hospitality-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hospitality-menu-grid .product-card{border-radius:16px}.hospitality-menu-grid .product-art{aspect-ratio:1/1}.hospitality-menu-grid .product-info{padding:12px}.hospitality-menu-grid .product-info h3{font-size:.95rem}.hospitality-menu-grid .product-info strong{font-size:.9rem}.floating-order-basket{left:12px;right:12px;bottom:12px;justify-content:center}.status-journey{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.journey-step strong{font-size:.62rem}.order-live-card{grid-template-columns:1fr 1fr}.active-order-banner{align-items:flex-start;flex-direction:column}}
 
 /* =========================================================
-   Smart POS v1.7.1 — shared professional website/POS themes
+   Smart POS v1.7.1 â€” shared professional website/POS themes
    ========================================================= */
 html[data-theme="ritzy_rose"]{--pink:#F23F86;--pink2:#FF5B98;--pink-soft:#FFF1F7;--theme-rgb:242,63,134;--theme-border:#F3A0C1;--navy:#0B1428;--navy2:#111C33;--ink:#1B2233;--muted:#687289;--line:#E8EAF0;--bg:#F7F9FC}
 html[data-theme="sapphire_luxe"]{--pink:#315EF8;--pink2:#6D5DFB;--pink-soft:#EEF3FF;--theme-rgb:49,94,248;--theme-border:#9DB3FF;--navy:#0D1830;--navy2:#16254A;--ink:#162033;--muted:#64708A;--line:#E2E8F3;--bg:#F6F8FD}
@@ -598,7 +598,7 @@ body[data-site-mode="hospitality"]{background:var(--pink-soft)}
 .btn-secondary{background:#eef2f7;color:#344057;border:1px solid #dce3ec;box-shadow:none}.btn-secondary:hover{background:#e5eaf2;transform:translateY(-1px)}
 
 /* =========================================================
-   SMART POS v1.8.3 — MOBILE ICON SCALE FIX
+   SMART POS v1.8.3 â€” MOBILE ICON SCALE FIX
    Fast first-time-user ordering, shopping lists, real social
    icons, compact wizards and mobile bottom navigation.
    ========================================================= */
@@ -674,7 +674,7 @@ body.modal-open{overflow:hidden}.smart-modal{position:fixed;inset:0;z-index:500;
   .smart-list-item{grid-template-columns:72px 1fr}.smart-list-item img{width:72px;height:84px}.smart-list-item>.cart-line-total{grid-column:2;text-align:left}.smart-list-summary>strong{font-size:1.6rem}.contact-social-list{grid-template-columns:1fr}.contact-social-card,.contact-message-card{padding:18px}.contact-social-card h2,.contact-message-card h2{font-size:1.65rem}.about-social-row .social-brand{min-width:58px;padding:0 10px}.about-social-row .social-brand span{display:none}
 }
 
-/* v1.8.3 mobile icon normalization — visually similar to mainstream messaging apps. */
+/* v1.8.3 mobile icon normalization â€” visually similar to mainstream messaging apps. */
 @media(max-width:640px){
   .site-mobile-dock svg{width:20px;height:20px}
   .site-mobile-dock a{min-height:48px;font-size:.59rem}
