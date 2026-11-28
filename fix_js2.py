@@ -1,4 +1,4 @@
-path = r"D:/pos/assets/js/app.js"
+path = r"D:/pos/assets/js/script.js"
 with open(path, "r", encoding="utf-8") as f:
     c = f.read()
 marker = "// ===== Sidebar gauche"

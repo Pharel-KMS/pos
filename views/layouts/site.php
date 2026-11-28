@@ -6,7 +6,7 @@ $listLabel=$hospitality?site_t('order_basket'):site_t('shopping_list');$listIcon
 <html lang="<?=e($lang)?>" data-theme="<?=e(color_theme())?>">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="<?=e(theme_meta_color())?>">
-  <title><?=e($title??$business)?> — <?=e($business)?></title><link rel="icon" href="<?=e($logo)?>"><link rel="stylesheet" href="<?=e(site_asset('style.css'))?>">
+  <title><?=e($title??$business)?> — <?=e($business)?></title><link rel="icon" href="<?=e($logo)?>"><link rel="stylesheet" href="<?=e(site_asset('css/style.css'))?>">
 </head>
 <body data-page="<?=e($bodyPage)?>" data-site-mode="<?=$hospitality?'hospitality':'retail'?>">
 <header class="site-header">
@@ -55,5 +55,5 @@ $listLabel=$hospitality?site_t('order_basket'):site_t('shopping_list');$listIcon
   <a href="<?=e(site_url('/contact'))?>" class="<?=$route==='/contact'?'active':''?>"><?=ui_icon('phone')?><span><?=e(site_t('contact'))?></span></a>
 </nav>
 <div class="toast" data-site-toast role="status" aria-live="polite"></div>
-<script src="<?=e(site_asset('site.js'))?>"></script>
+<script src="<?=e(site_asset('js/script.js'))?>"></script>
 </body></html>

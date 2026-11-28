@@ -1,5 +1,5 @@
 import sys
-with open("D:/pos/assets/js/app.js", "r", encoding="utf-8") as f:
+with open("D:/pos/assets/js/script.js", "r", encoding="utf-8") as f:
     c = f.read()
 marker = "// ===== Sidebar gauche — ouverture/fermeture"
 idx = c.find(marker)
@@ -12,7 +12,7 @@ function $$(sel, ctx=document){ return Array.from(ctx.querySelectorAll(sel)); }
 
 """
     new = c[:idx] + injection + c[idx:]
-    with open("D:/pos/assets/js/app.js", "w", encoding="utf-8") as f:
+    with open("D:/pos/assets/js/script.js", "w", encoding="utf-8") as f:
         f.write(new)
     print("Injection done")
 

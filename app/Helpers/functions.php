@@ -144,14 +144,14 @@ function install_url(int $step = 1): string { return base_url('install.php?step=
 function asset(string $path): string { return base_url('assets/' . ltrim($path, '/')); }
 
 
-function site_asset(string $path): string { $rel='assets/site/'.ltrim($path,'/'); $url=base_url($rel); $file=BASE_PATH.'/'.$rel; return is_file($file)?$url.'?v='.rawurlencode((string)filemtime($file)):$url; }
+function site_asset(string $path): string { $rel='assets/'.ltrim($path,'/'); $url=base_url($rel); $file=BASE_PATH.'/'.$rel; return is_file($file)?$url.'?v='.rawurlencode((string)filemtime($file)):$url; }
 function site_upload_url(?string $path): ?string { if(!$path) return null; return base_url('storage/uploads/'.ltrim($path,'/')); }
 function site_render(string $name, array $data = []): void
 {
     $file=BASE_PATH.'/views/'.str_replace('.','/',$name).'.php';
     if(!is_file($file)) throw new RuntimeException('View not found: '.$name);
     extract($data,EXTR_SKIP); ob_start(); require $file; $content=(string)ob_get_clean();
-    $layout=BASE_PATH.'/views/site/layout.php'; extract(array_merge($data,compact('content')),EXTR_SKIP); require $layout;
+    $layout=BASE_PATH.'/views/layouts/site.php'; extract(array_merge($data,compact('content')),EXTR_SKIP); require $layout;
 }
 function site_cart(): array { return is_array($_SESSION['_website_cart']??null)?$_SESSION['_website_cart']:[]; }
 function site_cart_count(): int { return (int)array_sum(array_map('intval',site_cart())); }
@@ -195,7 +195,7 @@ function website_stock_location_id(): int
     if($id>0){ try{ if((int)(Database::instance()->value('SELECT id FROM stock_locations WHERE id=? AND is_active=1 LIMIT 1',[$id])?:0)>0) return $id; }catch(Throwable){} }
     return default_stock_location();
 }
-function website_logo_url(): string { return business_logo_url() ?: site_asset('ritzy-logo.png'); }
+function website_logo_url(): string { return business_logo_url() ?: site_asset('images/ritzy-logo.png'); }
 function website_media_file(string $settingKey): ?string
 {
     $relative=trim((string)setting($settingKey,''));
