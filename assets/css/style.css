@@ -6312,6 +6312,9 @@ html[data-theme="peach_flame"]{--pink:#FF6B6B;--pink2:#FFB347;--pink-soft:#FFF2E
         align-items: center !important;
         justify-content: center !important;
         cursor: pointer !important;
+        &:hover{background:var(--pink-soft);color:var(--pink)!important;border-color:var(--pink)!important}
+        .ui-icon{width:26px!important;height:26px!important;flex-basis:26px!important}
+        &:hover .ui-icon{color:var(--pink)!important}
     }
 }
 
