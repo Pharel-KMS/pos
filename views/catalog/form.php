@@ -2,11 +2,11 @@
 
 <?php if($product && !empty($product['barcode'])):?><div class="card product-code-summary"><div><div class="section-title" style="margin-top:0">Product code</div><strong class="product-code-value"><?=e($product['barcode'])?></strong><div class="muted">Generated automatically and used by the Sell scanner.</div></div><div class="product-code-mini"><?=code128_svg((string)$product['barcode'],36,1)?></div></div><?php endif;?>
 
-<form class="card form-card product-simple-form" method="post" enctype="multipart/form-data" action="<?=e(url('/products/save'))?>"><?=csrf_field()?><input type="hidden" name="id" value="<?=e($product['id']??0)?>">
+<style>#hair-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hair-fields > .field{grid-column:span 1}@media(max-width:900px){#hair-fields{grid-template-columns:1fr}}</style><form class="card form-card product-simple-form" method="post" enctype="multipart/form-data" action="<?=e(url('/products/save'))?>"><?=csrf_field()?><input type="hidden" name="id" value="<?=e($product['id']??0)?>">
   <div class="product-form-section"><h3>1. Product</h3><div class="form-grid">
     <div class="field"><label>Product name</label><input name="name" required value="<?=e($product['name']??'')?>" placeholder="Example: Coca-Cola 1.5L"><small class="field-help">The name cashiers and storekeepers will see.</small></div>
     <div class="field"><label>Category</label><div class="category-select-row"><select name="category_id" id="productCategory" data-hair-toggle="1"><option value="">Uncategorized</option><?php foreach($categories as $c):?><option value="<?=e($c['id'])?>" <?=($product['category_id']??'')==$c['id']?'selected':''?>><?=e($c['name'])?></option><?php endforeach;?></select><button class="btn btn-secondary btn-sm" type="button" data-quick-category-toggle><?=ui_icon('plus')?> CATEGORY</button></div><small class="field-help">Examples: FOOD, DRINKS, GROCERIES. Categories appear on the Sell/POS page.</small></div>
-    <div id="hair-fields" class="hair-fields" style="display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--brand);">
+    <div id="hair-fields" class="hair-fields" style="display:none; margin-top:3px; padding-top:4px; grid-column:1/-1;">
     <div class="field"><label>Qualité de cheveux</label><select name="quality_id"><option value="">Non spécifié</option><?php foreach($qualities as $q):?><option value="<?=e($q['id'])?>" <?=($product['quality_id']??'')==$q['id']?'selected':''?>><?=e($q['name'])?></option><?php endforeach;?></select><small class="field-help">Raw Hair, Virgin Hair, Remy Hair, etc.</small></div>
     <div class="field"><label>Taille / Longueur</label><select name="length_id"><option value="">Non spécifié</option><?php foreach($lengths as $l):?><option value="<?=e($l['id'])?>" <?=($product['length_id']??'')==$l['id']?'selected':''?>><?=e($l['name'])?></option><?php endforeach;?></select><small class="field-help">06" à 40" par pas de 2.</small></div>
     <div class="field"><label>Type de Lace</label><select name="lace_type_id"><option value="">Non spécifié</option><?php foreach($laceTypes as $lt):?><option value="<?=e($lt['id'])?>" <?=($product['lace_type_id']??'')==$lt['id']?'selected':''?>><?=e($lt['name'])?></option><?php endforeach;?></select><small class="field-help">Closure, Frontal, Full Lace, Sans Lace, Bundles.</small></div>
@@ -57,7 +57,7 @@ function toggleHairFields() {
   if (!catSelect || !hairFields) return;
   const selectedOption = catSelect.options[catSelect.selectedIndex];
   const isHair = selectedOption.text.toLowerCase().includes('cheveu');
-  hairFields.style.display = isHair ? 'block' : 'none';
+  hairFields.style.display = isHair ? 'grid' : 'none';
 }
 
 // Écouter le changement
@@ -70,4 +70,11 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
+
+
+
+
+
+
+
 
