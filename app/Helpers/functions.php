@@ -162,7 +162,7 @@ function site_flash(string $key, ?string $value=null){ if($value!==null){$_SESSI
 function site_url(string $route = '/'): string { return url($route); }
 function site_language(): string
 {
-    $lang=(string)($_SESSION['site_language'] ?? setting('language','en'));
+    $lang=(string)($_SESSION['site_language'] ?? setting('language','fr'));
     return in_array($lang,['en','fr'],true)?$lang:'en';
 }
 function site_set_language(string $lang): void { if(in_array($lang,['en','fr'],true)) $_SESSION['site_language']=$lang; }
@@ -348,7 +348,7 @@ function theme_palette(?string $theme=null): array
     return $themes[$theme] ?? $themes['ritzy_rose'];
 }
 function theme_meta_color(): string { return (string)theme_palette()['primary']; }
-function language(): string { return current_user()['language'] ?? (string)setting('language', 'en'); }
+function language(): string { return current_user()['language'] ?? (string)setting('language', 'fr'); }
 function t(string $key, array $replace = []): string
 {
     static $tr = null;

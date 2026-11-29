@@ -1,7 +1,7 @@
-(()=>{
+﻿(()=>{
   const btn=document.querySelector('[data-site-menu]'),nav=document.querySelector('[data-site-mobile-nav]');
   btn?.addEventListener('click',()=>nav?.classList.toggle('open'));
-  document.querySelectorAll('[data-site-lang]').forEach(b=>b.addEventListener('click',()=>{const f=document.createElement('form');f.method='post';f.action=b.dataset.url;f.innerHTML=`<input type="hidden" name="_token" value="${b.dataset.csrf}"><input type="hidden" name="language" value="${b.dataset.siteLang}">`;document.body.appendChild(f);f.submit()}));
+  document.querySelectorAll('[data-site-lang]').forEach(b=>b.addEventListener('click',()=>{const f=document.createElement('form');f.method='post';f.action=b.dataset.url;f.innerHTML=`<input type="hidden" name="_csrf" value="${b.dataset.csrf}"><input type="hidden" name="language" value="${b.dataset.siteLang}">`;document.body.appendChild(f);f.submit()}));
 
   document.querySelectorAll('.home-background-video').forEach(v=>{
     const speed=parseFloat(v.dataset.speed||'1');if(Number.isFinite(speed))v.playbackRate=speed;if(v.autoplay)v.muted=true;

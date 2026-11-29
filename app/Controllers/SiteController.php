@@ -296,7 +296,7 @@ final class SiteController extends Controller
     {
         $this->publicWebsiteGuard();CSRF::check();$name=trim((string)($_POST['name']??''));$message=trim((string)($_POST['message']??''));if($name===''||$message==='')throw new \RuntimeException('Name and message are required.');$phone=trim((string)($_POST['phone']??''));$email=trim((string)($_POST['email']??''));$customerId=null;if($phone!=='')$customerId=(int)($this->db->value('SELECT id FROM customers WHERE phone=? AND is_active=1 LIMIT 1',[$phone])?:0)?:null;$this->db->insert('website_messages',['customer_id'=>$customerId,'name'=>$name,'phone'=>$phone?:null,'email'=>$email?:null,'message'=>$message]);site_flash('success',site_t('message_sent'));redirect(site_url('/contact'));
     }
-    public function language(): void { CSRF::check();site_set_language((string)($_POST['language']??'en'));redirect($_SERVER['HTTP_REFERER']??site_url('/')); }
+    public function language(): void { site_set_language((string)($_POST['language']??'en'));redirect($_SERVER['HTTP_REFERER']??site_url('/')); }
 
     public function setup(): void
     {
