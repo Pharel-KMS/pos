@@ -1,5 +1,0 @@
-$searchPlaceholder=in_array($mode,[chr(39)."hospitality".chr(39),chr(39)."hybrid".chr(39)],true)?t(chr(39)."search_hospitality".chr(39)):t(chr(39)."search_retail".chr(39));
-$desktopNav=$nav;
-if(in_array($role,[chr(39)."admin".chr(39),chr(39)."manager".chr(39)],true)){
-$extra=[]; if($mode===chr(39)."hybrid".chr(39)) $extra[]=[chr(39)."/stock".chr(39),t("stock"),chr(39)."package".chr(39)]; $extra[]=[chr(39)."/reports".chr(39),t("reports"),chr(39)."bar-chart".chr(39)]; foreach($extra as $it)$desktopNav[]=$it;
-}

@@ -470,3 +470,5 @@ html[data-theme="midnight_gold"]{--brand:#D4A72C;--brand2:#F5C84C;--brand-rgb:21
 html[data-theme="cherry_neon"]{--brand:#E11D48;--brand2:#FF4D8D;--brand-rgb:225,29,72;--brand-soft:#FFF0F4;--brand-border:#EFDDE3;--bg:#FDF8FA;--card:#fff;--ink:#321922;--muted:#816671;--line:#EFDDE3;--navy:#290E17;--shadow:0 12px 34px rgba(225,29,72,.10)}
 html[data-theme="cobalt_pulse"]{--brand:#2563EB;--brand2:#06B6D4;--brand-rgb:37,99,235;--brand-soft:#EDF4FF;--brand-border:#DCE6F2;--bg:#F6F9FD;--card:#fff;--ink:#152845;--muted:#64758E;--line:#DCE6F2;--navy:#0A1C36;--shadow:0 12px 34px rgba(37,99,235,.10)}
 html[data-theme="peach_flame"]{--brand:#FF6B6B;--brand2:#FFB347;--brand-rgb:255,107,107;--brand-soft:#FFF2EE;--brand-border:#EFE0DC;--bg:#FCF9F7;--card:#fff;--ink:#35201E;--muted:#816C68;--line:#EFE0DC;--navy:#291411;--shadow:0 12px 34px rgba(255,107,107,.10)}
+
+.page-head,.callout{width:calc(100% + 100px);margin-left:-60px;margin-right:-40px;border-radius:0}

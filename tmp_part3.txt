@@ -1,2 +1,0 @@
-$businessName=(string)setting(chr(39)."business_name".chr(39),chr(39)."My Business".chr(39)); $businessLogo=business_logo_url(); $moreSections=role_more_sections(); $birthdayHeaderReminders=[];
-if(feature(chr(39)."customer_care".chr(39),true) && in_array($role,[chr(39)."admin".chr(39),chr(39)."manager".chr(39),chr(39)."customer_care".chr(39)],true)) $birthdayHeaderReminders=upcoming_customer_birthdays(null,99); $birthdayReminderCount=count($birthdayHeaderReminders);

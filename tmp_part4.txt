@@ -1,3 +1,0 @@
-$moreIcons=[
-chr(39)."/dashboard".chr(39)=>chr(39)."home".chr(39),
-chr(39)."/sell".chr(39)=>chr(39)."plus-circle".chr(39),
