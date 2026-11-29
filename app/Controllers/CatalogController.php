@@ -4,7 +4,12 @@ namespace SmartPOS\Controllers;
 use SmartPOS\Core\Auth;
 use SmartPOS\Core\Controller;
 use SmartPOS\Services\InventoryService;
+use SmartPOS\Services\HairReferenceService;
 
+/**
+ * Contrôleur catalogue : produits, catégories, SKU, galerie, recettes.
+ * Étendu pour les attributs cheveux (Qualité, Taille, Lace, Couleur) et SKU auto.
+ */
 final class CatalogController extends Controller
 {
     private function guard(): void { $this->requireRole('admin','manager','storekeeper'); }
@@ -35,7 +40,25 @@ final class CatalogController extends Controller
         $locations=$this->db->rows('SELECT id,name,is_default FROM stock_locations WHERE is_active=1 ORDER BY is_default DESC,name');
         $gallery=[];
         if($product){try{$gallery=$this->db->rows('SELECT * FROM product_images WHERE product_id=? AND is_active=1 ORDER BY sort_order,id',[(int)$product['id']]);}catch(\Throwable){} }
-        render('catalog/form',['title'=>$product?'Edit Product':'Add Product','product'=>$product,'categories'=>$cats,'locations'=>$locations,'gallery'=>$gallery]);
+
+        // Référentiel attributs cheveux
+        $hair = new HairReferenceService();
+        $qualities = $hair->qualities();
+        $lengths = $hair->lengths();
+        $laceTypes = $hair->laceTypes();
+        $colors = $hair->colors();
+
+        render('catalog/form',[
+            'title'=>$product?'Edit Product':'Add Product',
+            'product'=>$product,
+            'categories'=>$cats,
+            'locations'=>$locations,
+            'gallery'=>$gallery,
+            'qualities'=>$qualities,
+            'lengths'=>$lengths,
+            'laceTypes'=>$laceTypes,
+            'colors'=>$colors,
+        ]);
     }
 
     public function save(): void
@@ -49,9 +72,50 @@ final class CatalogController extends Controller
         $barcode=trim((string)($_POST['barcode'] ?? '')) ?: null;
         if($sku && $this->db->value('SELECT id FROM products WHERE sku=? AND id<>? LIMIT 1',[$sku,$id])) throw new \RuntimeException('This SKU is already used by another product.');
         if($barcode && $this->db->value('SELECT id FROM products WHERE barcode=? AND id<>? LIMIT 1',[$barcode,$id])) throw new \RuntimeException('This barcode is already used by another product.');
+
+        // Attributs cheveux
+        $qualityId=(int)($_POST['quality_id'] ?? 0) ?: null;
+        $lengthId=(int)($_POST['length_id'] ?? 0) ?: null;
+        $laceTypeId=(int)($_POST['lace_type_id'] ?? 0) ?: null;
+        $colorId=(int)($_POST['color_id'] ?? 0) ?: null;
+
+        // Règle : si combinaison existe déjà, incrémenter le stock plutôt que créer un doublon
+        if ($isNew && $qualityId && $lengthId && $laceTypeId && $colorId) {
+            $existing = $this->db->row(
+                'SELECT id FROM products WHERE quality_id=? AND length_id=? AND lace_type_id=? AND color_id=? AND is_active=1 LIMIT 1',
+                [$qualityId,$lengthId,$laceTypeId,$colorId]
+            );
+            if ($existing) {
+                $addQty=max(0,(float)($_POST['opening_stock'] ?? 0));
+                $loc=(int)($_POST['opening_location_id'] ?? default_stock_location());
+                if ($addQty>0) {
+                    (new InventoryService($this->db))->change((int)$existing['id'],$loc,$addQty,'opening','product',(int)$existing['id'],'Stock incrémenté (combinaison attributs existante)');
+                }
+                flash('info','Produit déjà existant pour cette combinaison d’attributs. Stock mis à jour.');
+                redirect(url('/products/edit/'.(int)$existing['id']));
+                return;
+            }
+        }
+
+        // Génération SKU auto si absent
+        if (!$sku) {
+            $hair = new HairReferenceService();
+            $sku = $hair->generateSku([
+                'quality_id' => $qualityId,
+                'length_id' => $lengthId,
+                'lace_type_id' => $laceTypeId,
+                'color_id' => $colorId,
+            ]);
+            // Vérifier unicité
+            $candidate=$sku; $suffix=1;
+            while($this->db->value('SELECT id FROM products WHERE sku=? AND id<>? LIMIT 1',[$candidate,$id])) $candidate=$sku.'-'.($suffix++);
+            $sku=$candidate;
+        }
+
         $data=[
             'category_id'=>$categoryId,'sku'=>$sku,'barcode'=>$barcode,
             'name'=>$name,'name_fr'=>trim((string)($_POST['name_fr'] ?? '')) ?: null,'brand'=>trim((string)($_POST['brand'] ?? '')) ?: null,
+            'quality_id'=>$qualityId,'length_id'=>$lengthId,'lace_type_id'=>$laceTypeId,'color_id'=>$colorId,
             'website_visible'=>isset($_POST['website_visible'])?1:0,'website_featured'=>isset($_POST['website_featured'])?1:0,'website_description'=>trim((string)($_POST['website_description'] ?? '')) ?: null,'website_specs'=>trim((string)($_POST['website_specs'] ?? '')) ?: null,'website_sort_order'=>(int)($_POST['website_sort_order'] ?? 0),
             'barcode_type'=>'CODE128','not_for_sale'=>isset($_POST['not_for_sale'])?1:0,'warranty_days'=>max(0,(int)($_POST['warranty_days'] ?? 0)),
             'track_serial'=>isset($_POST['track_serial'])?1:0,'item_type'=>in_array($_POST['item_type'] ?? '',['retail','menu','ingredient','service'],true)?$_POST['item_type']:'retail',
@@ -96,7 +160,7 @@ final class CatalogController extends Controller
             $this->db->commit();
         }catch(\Throwable $e){$this->db->rollback();throw $e;}
 
-        audit('save_product','product',$id,['barcode'=>$barcode,'opening_stock'=>$isNew?$openingQty:0]);
+        audit('save_product','product',$id,['barcode'=>$barcode,'sku'=>$sku,'opening_stock'=>$isNew?$openingQty:0]);
         flash('success',$isNew?'Product saved. Its barcode and QR code are ready to print.':'Product updated.');
         redirect(url('/products/edit/'.$id));
     }

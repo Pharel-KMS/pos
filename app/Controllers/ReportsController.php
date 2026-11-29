@@ -115,6 +115,133 @@ final class ReportsController extends Controller
             default=>throw new \RuntimeException('Unknown export report.')
         };
     }
+
+    /** Rapport 1 : État Actuel du Stock (Stock Valué & Disponible) */
+    public function stock_state(): void
+    {
+        $this->stockGuard();
+        $loc = (int)($_GET['location'] ?? 0);
+        $locations = $this->db->rows('SELECT * FROM stock_locations WHERE is_active=1 ORDER BY name');
+        $q = trim((string)($_GET['q'] ?? ''));
+        $params = [$loc];
+        $where = 'p.is_active=1 AND p.track_stock=1';
+        if ($loc > 0) { $where .= ' AND ps.location_id=?'; }
+        if ($q !== '') { $where .= ' AND (p.name LIKE ? OR p.sku LIKE ? OR p.barcode LIKE ?)'; $like='%'.$q.'%'; array_push($params, $like, $like, $like); }
+        $onHand = $this->db->rows("SELECT l.name location, p.name product, p.sku, p.barcode, p.unit,
+            ps.qty, p.cost_price, p.sale_price, (ps.qty * p.cost_price) cost_value, (ps.qty * p.sale_price) retail_value,
+            q.name quality, lgt.name length, lt.name lace_type, c.name_pos color, c.hex_code
+            FROM product_stock ps
+            JOIN products p ON p.id = ps.product_id
+            JOIN stock_locations l ON l.id = ps.location_id
+            LEFT JOIN qualities q ON q.id = p.quality_id
+            LEFT JOIN lengths lgt ON lgt.id = p.length_id
+            LEFT JOIN lace_types lt ON lt.id = p.lace_type_id
+            LEFT JOIN colors c ON c.id = p.color_id
+            WHERE p.is_active=1 AND p.track_stock=1 ORDER BY l.name, p.name");
+        $valuation = [
+            'qty' => array_sum(array_map(fn($r)=>(float)$r['qty'], $onHand)),
+            'cost' => array_sum(array_map(fn($r)=>(float)$r['cost_value'], $onHand)),
+            'retail' => array_sum(array_map(fn($r)=>(float)$r['retail_value'], $onHand)),
+        ];
+        render('reports/stock_state', [
+            'title'=>'État Actuel du Stock',
+            'locations'=>$locations,
+            'location'=>$loc,
+            'q'=>$q,
+            'onHand'=>$onHand,
+            'valuation'=>$valuation,
+        ]);
+    }
+
+    /** Rapport 2 : Rotation des Stocks (Best-Sellers) */
+    public function stock_rotation(): void
+    {
+        $this->stockGuard();
+        [$start,$end,$from,$to] = $this->range();
+        $rotation = $this->db->rows("SELECT x.product_id, x.product, x.sku, x.barcode, x.unit,
+            SUM(x.qty) qty, SUM(x.sales) sales, SUM(x.cost) cost,
+            SUM(x.sales - x.cost) margin
+            FROM (
+                SELECT si.product_id, si.product_name product, p.sku, p.barcode, p.unit, si.qty,
+                       si.line_total sales, si.cost_price * si.qty cost
+                FROM sale_items si JOIN sales s ON s.id = si.sale_id
+                WHERE s.status IN ('paid','partially_refunded','refunded') AND s.paid_at BETWEEN ? AND ?
+                UNION ALL
+                SELECT oi.product_id, oi.product_name product, p.sku, p.barcode, p.unit, oi.qty,
+                       oi.line_total sales, oi.cost_price * oi.qty cost
+                FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                WHERE o.status='paid' AND oi.status!='cancelled' AND o.paid_at BETWEEN ? AND ?
+            ) x GROUP BY x.product_id, x.product ORDER BY qty DESC LIMIT 200", [$from,$to,$from,$to]);
+        render('reports/stock_rotation', [
+            'title'=>'Rotation des Stocks — Best-Sellers',
+            'start'=>$start, 'end'=>$end, 'rotation'=>$rotation,
+        ]);
+    }
+
+    /** Rapport 3 : Stocks Dormants (Dead Stock) */
+    public function stock_dormant(): void
+    {
+        $this->stockGuard();
+        $days = (int)($_GET['days'] ?? 60);
+        $dormant = $this->db->rows("SELECT p.id, p.name, p.sku, p.barcode, p.unit, p.quality_id, p.length_id, p.lace_type_id, p.color_id,
+            COALESCE(ps.qty, 0) qty, p.cost_price, p.sale_price,
+            (COALESCE(ps.qty,0) * p.cost_price) cost_value,
+            DATEDIFF(CURDATE(), COALESCE((SELECT MAX(s.paid_at) FROM sales s JOIN sale_items si ON si.sale_id=s.id WHERE si.product_id=p.id AND s.status='paid'), '2000-01-01')) days_no_sale
+            FROM products p
+            LEFT JOIN product_stock ps ON ps.product_id = p.id
+            WHERE p.is_active=1 AND p.track_stock=1
+            HAVING days_no_sale >= ? AND qty > 0
+            ORDER BY days_no_sale DESC, cost_value DESC", [$days]);
+        render('reports/stock_dormant', [
+            'title'=>'Stocks Dormants',
+            'days'=>$days, 'dormant'=>$dormant,
+        ]);
+    }
+
+    /** Rapport 4 : Ruptures et Alertes de Réapprovisionnement */
+    public function stock_alerts(): void
+    {
+        $this->stockGuard();
+        $threshold = (float)($_GET['threshold'] ?? 2);
+        $alerts = $this->db->rows("SELECT p.id, p.name, p.sku, p.barcode, p.unit, p.low_stock_threshold,
+            l.name location, COALESCE(ps.qty, 0) qty, p.cost_price,
+            q.name quality, lgt.name length, lt.name lace_type, c.name_pos color, c.hex_code
+            FROM products p
+            JOIN stock_locations l ON l.is_active=1
+            LEFT JOIN product_stock ps ON ps.product_id = p.id AND ps.location_id = l.id
+            LEFT JOIN qualities q ON q.id = p.quality_id
+            LEFT JOIN lengths lgt ON lgt.id = p.length_id
+            LEFT JOIN lace_types lt ON lt.id = p.lace_type_id
+            LEFT JOIN colors c ON c.id = p.color_id
+            WHERE p.is_active=1 AND p.track_stock=1 AND COALESCE(ps.qty, 0) <= ?
+            ORDER BY qty ASC, p.name", [$threshold]);
+        render('reports/stock_alerts', [
+            'title'=>'Ruptures et Alertes de Réapprovisionnement',
+            'threshold'=>$threshold, 'alerts'=>$alerts,
+        ]);
+    }
+
+    /** Rapport 5 : Inventaire et Écarts (Théorique vs Physique) */
+    public function stock_inventory(): void
+    {
+        $this->stockGuard();
+        [$start,$end,$from,$to] = $this->range();
+        $counts = $this->db->rows("SELECT sc.id, sc.created_at, p.name product, p.sku, p.barcode,
+            l.name location, sc.expected_qty, sc.counted_qty, sc.difference_qty,
+            (sc.difference_qty * p.cost_price) value_difference, sc.note, u.name counted_by
+            FROM stock_counts sc
+            JOIN products p ON p.id = sc.product_id
+            JOIN stock_locations l ON l.id = sc.location_id
+            JOIN users u ON u.id = sc.counted_by
+            WHERE sc.created_at BETWEEN ? AND ?
+            ORDER BY sc.id DESC LIMIT 500", [$from, $to]);
+        $totalDiff = array_sum(array_map(fn($r)=>(float)$r['value_difference'], $counts));
+        render('reports/stock_inventory', [
+            'title'=>'Inventaire et Écarts',
+            'start'=>$start, 'end'=>$end, 'counts'=>$counts, 'totalDiff'=>$totalDiff,
+        ]);
+    }
+
     public function export(): void
     {
         $type=(string)($_GET['type']??'sales');

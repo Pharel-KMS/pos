@@ -472,3 +472,72 @@ html[data-theme="cobalt_pulse"]{--brand:#2563EB;--brand2:#06B6D4;--brand-rgb:37,
 html[data-theme="peach_flame"]{--brand:#FF6B6B;--brand2:#FFB347;--brand-rgb:255,107,107;--brand-soft:#FFF2EE;--brand-border:#EFE0DC;--bg:#FCF9F7;--card:#fff;--ink:#35201E;--muted:#816C68;--line:#EFE0DC;--navy:#291411;--shadow:0 12px 34px rgba(255,107,107,.10)}
 
 .page-head,.callout{width:calc(100% + 100px);margin-left:-60px;margin-right:-40px;border-radius:0}
+
+/* ===== Cheveux POS — Modes d'affichage stock ===== */
+.view-selector-card{background:#fff}
+.view-selector-tabs{display:flex;gap:6px;flex-wrap:wrap;border-top:3px solid var(--line);padding-top:12px}
+.view-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:2px solid transparent;background:#f8faf9;cursor:pointer;font-weight:800;color:var(--muted);transition:all .15s}
+.view-tab:hover{border-color:#9fc9c2;color:var(--brand)}
+.view-tab.active{border-color:var(--brand);color:var(--brand);background:#edf8f6}
+.view-tab input{display:none}
+
+/* Matrice */
+.matrix-scroll{overflow-x:auto;margin-top:10px}
+.matrix-table{width:100%;border-collapse:collapse;min-width:700px}
+.matrix-table th,.matrix-table td{padding:10px 8px;border:1px solid var(--line);text-align:center}
+.matrix-size{font-size:.72rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.matrix-color-cell{font-weight:800;text-align:left;background:#f8faf9;color:var(--brand)}
+.matrix-color-swatch{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #999;margin-right:6px;vertical-align:middle}
+.matrix-cell{font-weight:900}
+.matrix-qty{display:block;font-size:1.1rem}
+.matrix-sku{display:block;font-size:.7rem;color:var(--muted);margin-top:3px}
+.matrix-empty{color:#ccc;font-style:italic}
+
+/* Cartes */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:12px}
+.stock-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.stock-card img,.stock-card-placeholder{width:72px;height:72px;border-radius:10px;object-fit:cover;margin:0 auto;border:1px solid var(--line)}
+.stock-card-placeholder{background:#f7faf9;display:grid;place-items:center;color:var(--muted)}
+.stock-card-body{flex:1;display:flex;flex-direction:column;gap:5px}
+.stock-card-body strong{font-size:1rem}
+.stock-card-meta{font-size:.72rem;color:var(--muted)}
+.stock-card-qty{font-size:1.1rem;font-weight:950}
+.stock-card-qty.negative{color:#b42318}
+.stock-card-qty.warning{color:#a96000}
+.stock-card-badge{font-size:.68rem;font-weight:900;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.stock-card-badge.bg-danger{background:#fee2e2;color:#b42318}
+.stock-card-badge.bg-warning{background:#ffedd5;color:#9a3412}
+
+/* Arborescence */
+.tree-scroll{overflow-x:auto;margin-top:10px}
+.tree-node{margin-bottom:18px;border-left:3px solid #e8f0ef;padding-left:12px}
+.tree-level{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
+.tree-expander{font-size:.75rem;font-weight:900;color:var(--muted);user-select:none}
+.tree-label{font-weight:900;color:var(--ink)}
+.tree-count{margin-left:auto;font-size:.72rem;color:var(--muted);background:#f8faf9;padding:3px 8px;border-radius:999px}
+.tree-children{margin-left:22px;padding-left:10px;border-left:2px solid #dcebe9}
+.tree-level-4{background:#fff7fa;border-radius:10px;padding:8px 10px;margin:4px 0}
+.tree-color-swatch{width:16px;height:16px;border-radius:50%;border:1px solid #999;display:inline-block;margin-right:8px;vertical-align:middle}
+.tree-leaf .tree-label{font-size:.88rem}
+
+/* Stat / KPI */
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat-card .small{font-size:.72rem}
+.stat-card .h3{font-size:1.3rem;margin:4px 0 0}
+.text-danger{color:#b42318}
+.text-success{color:#15966f}
+
+/* Couleur swatch */
+.color-swatch{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #999;margin-right:6px;vertical-align:middle}
+
+/* Loyalty */
+.badge-bronze{background:#cd7f32;color:#fff}
+.badge-silver{background:#c0c0c0;color:#333}
+.badge-gold{background:#ffd700;color:#333}
+.filter-card{padding:12px}
+.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;align-items:end}
+
+/* Override badge colors for VIP */
+.badge.bronze{background:#cd7f32;color:#fff}
+.badge.silver{background:#c0c0c0;color:#333}
+.badge.gold{background:#ffd700;color:#333}

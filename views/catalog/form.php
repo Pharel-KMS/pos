@@ -5,7 +5,14 @@
 <form class="card form-card product-simple-form" method="post" enctype="multipart/form-data" action="<?=e(url('/products/save'))?>"><?=csrf_field()?><input type="hidden" name="id" value="<?=e($product['id']??0)?>">
   <div class="product-form-section"><h3>1. Product</h3><div class="form-grid">
     <div class="field"><label>Product name</label><input name="name" required value="<?=e($product['name']??'')?>" placeholder="Example: Coca-Cola 1.5L"><small class="field-help">The name cashiers and storekeepers will see.</small></div>
-    <div class="field"><label>Category</label><div class="category-select-row"><select name="category_id" id="productCategory"><option value="">Uncategorized</option><?php foreach($categories as $c):?><option value="<?=e($c['id'])?>" <?=($product['category_id']??'')==$c['id']?'selected':''?>><?=e($c['name'])?></option><?php endforeach;?></select><button class="btn btn-secondary btn-sm" type="button" data-quick-category-toggle><?=ui_icon('plus')?> CATEGORY</button></div><small class="field-help">Examples: FOOD, DRINKS, GROCERIES. Categories appear on the Sell/POS page.</small></div>
+    <div class="field"><label>Category</label><div class="category-select-row"><select name="category_id" id="productCategory" data-hair-toggle="1"><option value="">Uncategorized</option><?php foreach($categories as $c):?><option value="<?=e($c['id'])?>" <?=($product['category_id']??'')==$c['id']?'selected':''?>><?=e($c['name'])?></option><?php endforeach;?></select><button class="btn btn-secondary btn-sm" type="button" data-quick-category-toggle><?=ui_icon('plus')?> CATEGORY</button></div><small class="field-help">Examples: FOOD, DRINKS, GROCERIES. Categories appear on the Sell/POS page.</small></div>
+    <div id="hair-fields" class="hair-fields" style="display:none; margin-top:16px; padding-top:16px; border-top:2px solid var(--brand);">
+    <div class="field"><label>Qualité de cheveux</label><select name="quality_id"><option value="">Non spécifié</option><?php foreach($qualities as $q):?><option value="<?=e($q['id'])?>" <?=($product['quality_id']??'')==$q['id']?'selected':''?>><?=e($q['name'])?></option><?php endforeach;?></select><small class="field-help">Raw Hair, Virgin Hair, Remy Hair, etc.</small></div>
+    <div class="field"><label>Taille / Longueur</label><select name="length_id"><option value="">Non spécifié</option><?php foreach($lengths as $l):?><option value="<?=e($l['id'])?>" <?=($product['length_id']??'')==$l['id']?'selected':''?>><?=e($l['name'])?></option><?php endforeach;?></select><small class="field-help">06" à 40" par pas de 2.</small></div>
+    <div class="field"><label>Type de Lace</label><select name="lace_type_id"><option value="">Non spécifié</option><?php foreach($laceTypes as $lt):?><option value="<?=e($lt['id'])?>" <?=($product['lace_type_id']??'')==$lt['id']?'selected':''?>><?=e($lt['name'])?></option><?php endforeach;?></select><small class="field-help">Closure, Frontal, Full Lace, Sans Lace, Bundles.</small></div>
+    <div class="field"><label>Couleur / Nuance</label><select name="color_id"><option value="">Non spécifié</option><?php foreach($colors as $c):?><option value="<?=e($c['id'])?>" <?=($product['color_id']??'')==$c['id']?'selected':''?>><?=e($c['name_pos'])?> (<?=e($c['usinier_code'])?>)</option><?php endforeach;?></select><small class="field-help">Nuancier avec pastille visuelle.</small></div>
+    </div>
+
     <div class="field full quick-category-create" data-quick-category-box hidden><div class="quick-category-inner"><div class="field"><label>New category name</label><input type="text" data-quick-category-name placeholder="Example: Drinks"></div><div class="field"><label>French name (optional)</label><input type="text" data-quick-category-name-fr placeholder="Example: Boissons"></div><button class="btn btn-primary" type="button" data-quick-category-save>CREATE CATEGORY</button></div></div>
     <div class="field"><label>Product picture</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" capture="environment"><small class="field-help">A clear photo helps the cashier identify the product quickly.</small><?php if($product):?><img src="<?=e(product_card_image($product['image_path']??null))?>" alt="Product image" class="product-form-image"><?php endif;?></div>
     <div class="field"><label>Multiple product shots</label><input type="file" name="gallery_images[]" accept="image/jpeg,image/png,image/webp" multiple><small class="field-help">Upload up to 12 different angles. These photos automatically slide on the website product cards and product detail page.</small></div>
@@ -39,4 +46,28 @@
   <button class="btn btn-primary btn-block" style="margin-top:16px"><?=ui_icon('check-circle')?> <?=e($product?'SAVE CHANGES':'SAVE PRODUCT & GENERATE CODE')?></button>
 </form>
 
-<?php if($product && !empty($gallery)):?><?php foreach($gallery as $img):?><form id="deleteGallery<?=e($img['id'])?>" method="post" action="<?=e(url('/products/gallery/delete/'.$img['id']))?>" style="display:none"><?=csrf_field()?></form><?php endforeach;?><?php endif;?>
+<?php if($product && !empty($gallery)):?><?php foreach($gallery as $img):?><form id="deleteGallery<?=e($img['id'])?>" method="post" action="<?=e(url('/products/gallery/delete/'.$img['id']))?>" style="display:none"><?=csrf_field()?>
+
+</form><?php endforeach;?><?php endif;?>
+<script>
+// Afficher/masquer les champs cheveux selon la catégorie sélectionnée
+function toggleHairFields() {
+  const catSelect = document.getElementById('productCategory');
+  const hairFields = document.getElementById('hair-fields');
+  if (!catSelect || !hairFields) return;
+  const selectedOption = catSelect.options[catSelect.selectedIndex];
+  const isHair = selectedOption.text.toLowerCase().includes('cheveu');
+  hairFields.style.display = isHair ? 'block' : 'none';
+}
+
+// Écouter le changement
+document.addEventListener('DOMContentLoaded', function() {
+  const catSelect = document.getElementById('productCategory');
+  if (catSelect) {
+    catSelect.addEventListener('change', toggleHairFields);
+    // État initial
+    toggleHairFields();
+  }
+});
+</script>
+

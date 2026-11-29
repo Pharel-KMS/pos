@@ -10,11 +10,50 @@ final class StockController extends Controller
     private function guard(): void { $this->requireRole('admin','manager','storekeeper'); if((current_user()['role']??'')==='storekeeper') (new StockShiftService($this->db))->ensureOpenForCurrentStorekeeper(); }
     public function index(): void
     {
-        $this->guard(); $loc=(int)($_GET['location'] ?? 0); $locations=$this->db->rows('SELECT * FROM stock_locations WHERE is_active=1 ORDER BY is_default DESC,name'); if((current_user()['role']??'')==='storekeeper'){ $forced=(new StockShiftService($this->db))->currentLocationForStorekeeper(); if($forced!==null){$loc=(int)$forced; $locations=array_values(array_filter($locations,fn($x)=>(int)$x['id']===$loc));} elseif(!$loc && $locations)$loc=(int)$locations[0]['id']; } elseif(!$loc && $locations) $loc=(int)$locations[0]['id'];
-        $q=trim((string)($_GET['q']??'')); $params=[$loc]; $where='p.is_active=1 AND p.track_stock=1'; if($q!==''){ $where.=' AND (p.name LIKE ? OR p.sku LIKE ? OR p.barcode LIKE ?)'; $like='%'.$q.'%'; array_push($params,$like,$like,$like); }
-        $stock=$this->db->rows("SELECT p.id,p.name,p.image_path,p.sku,p.barcode,p.unit,p.low_stock_threshold,p.cost_price,p.sale_price,COALESCE(ps.qty,0) qty,ps.expiry_date FROM products p LEFT JOIN product_stock ps ON ps.product_id=p.id AND ps.location_id=? WHERE {$where} ORDER BY (COALESCE(ps.qty,0)<=0) DESC,(COALESCE(ps.qty,0)<=p.low_stock_threshold) DESC,p.name",$params);
-        render('stock/index',['title'=>'Stock','locations'=>$locations,'location'=>$loc,'stock'=>$stock,'q'=>$q]);
+        $this->guard();
+        $view = $_GET['view'] ?? 'table';
+        $loc = (int)($_GET['location'] ?? 0);
+        $locations = $this->db->rows('SELECT * FROM stock_locations WHERE is_active=1 ORDER BY is_default DESC,name');
+        if ((current_user()['role'] ?? '') === 'storekeeper') {
+            $forced = (new StockShiftService($this->db))->currentLocationForStorekeeper();
+            if ($forced !== null) {
+                $loc = (int)$forced;
+                $locations = array_values(array_filter($locations, fn($x) => (int)$x['id'] === $loc));
+            } elseif (!$loc && $locations) $loc = (int)$locations[0]['id'];
+        } elseif (!$loc && $locations) $loc = (int)$locations[0]['id'];
+
+        $q = trim((string)($_GET['q'] ?? ''));
+        $params = [$loc];
+        $where = 'p.is_active=1 AND p.track_stock=1';
+        if ($q !== '') {
+            $where .= ' AND (p.name LIKE ? OR p.sku LIKE ? OR p.barcode LIKE ?)';
+            $like = '%' . $q . '%';
+            array_push($params, $like, $like, $like);
+        }
+
+        $stock = $this->db->rows("SELECT p.id,p.name,p.image_path,p.sku,p.barcode,p.unit,p.quality_id,p.length_id,p.lace_type_id,p.color_id,p.low_stock_threshold,p.cost_price,p.sale_price,COALESCE(ps.qty,0) qty,ps.expiry_date FROM products p LEFT JOIN product_stock ps ON ps.product_id=p.id AND ps.location_id=? WHERE {$where} ORDER BY (COALESCE(ps.qty,0)<=0) DESC,(COALESCE(ps.qty,0)<=p.low_stock_threshold) DESC,p.name", $params);
+
+        // Récupérer les attributs pour l'affichage
+        $hair = new \SmartPOS\Services\HairReferenceService();
+        $qualities = $hair->qualities();
+        $lengths = $hair->lengths();
+        $laceTypes = $hair->laceTypes();
+        $colors = $hair->colors();
+
+        render('stock/index', [
+            'title' => 'Stock',
+            'view' => $view,
+            'locations' => $locations,
+            'location' => $loc,
+            'stock' => $stock,
+            'q' => $q,
+            'qualities' => $qualities,
+            'lengths' => $lengths,
+            'laceTypes' => $laceTypes,
+            'colors' => $colors,
+        ]);
     }
+
     public function transferForm(): void { $this->guard(); $from=(int)($_GET['from']??0); $lockedFrom=false; if((current_user()['role']??'')==='storekeeper'){ $forced=(new StockShiftService($this->db))->currentLocationForStorekeeper(); if($forced!==null){$from=(int)$forced;$lockedFrom=true;} } render('stock/transfer',['title'=>'Move Stock','locations'=>$this->db->rows('SELECT * FROM stock_locations WHERE is_active=1 ORDER BY name'),'products'=>$this->db->rows('SELECT id,name,unit FROM products WHERE is_active=1 AND track_stock=1 ORDER BY name'),'selectedProduct'=>(int)($_GET['product']??0),'selectedFrom'=>$from,'selectedTo'=>(int)($_GET['to']??0),'suggestedQty'=>(float)($_GET['qty']??0),'lockedFrom'=>$lockedFrom]); }
     public function transfer(): void { $this->guard(); $this->csrf(); $from=(int)$_POST['from_location_id']; (new StockShiftService($this->db))->assertCurrentLocation($from); (new InventoryService($this->db))->transfer((int)$_POST['product_id'],$from,(int)$_POST['to_location_id'],(float)$_POST['qty'],trim((string)($_POST['note'] ?? '')) ?: null); flash('success','Stock moved.'); redirect(url('/stock')); }
     public function adjust(): void { $this->guard(); $this->csrf(); $product=(int)$_POST['product_id']; $loc=(int)$_POST['location_id']; (new StockShiftService($this->db))->assertCurrentLocation($loc); $delta=(float)$_POST['qty_delta']; if(abs($delta)<.001) throw new \RuntimeException('Enter a stock change.'); (new InventoryService($this->db))->change($product,$loc,$delta,'adjustment','manual',null,trim((string)($_POST['note'] ?? '')) ?: 'Fix Stock'); audit('fix_stock','product',$product,['delta'=>$delta,'location'=>$loc]); flash('success','Stock updated.'); redirect(url('/stock?location='.$loc)); }
