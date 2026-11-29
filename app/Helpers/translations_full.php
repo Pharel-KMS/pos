@@ -1474,7 +1474,7 @@ return [
     'Your open stock shift is assigned to this stock place.' => 'Votre service stock ouvert est affecté à cet emplacement.',
     'Your order has been kept.' => 'Votre commande a été conservée.',
     'Your sale is empty.' => 'Votre vente est vide.',
-    'Your session changed. Please try again.' => 'Votre session changed. Please try à nouveau.',
+    'Your session changed. Please try again.' => 'Votre session a changé. Veuillez réessayer.',
     'Your sign-in session is no longer valid. Please sign in again.' => 'Votre session de connexion n’est plus valide. Veuillez vous reconnecter.',
     'Your user account could not be linked to this shift. Please sign out, sign in again, and retry.' => 'Votre compte utilisateur n’a pas pu être lié à ce service. Déconnectez-vous, reconnectez-vous puis réessayez.',
     '± Fix/Count' => '± Corriger/Compter',
@@ -2213,3 +2213,4 @@ return [
     'Database not found. On Hostinger, create the database first in hPanel → Databases → MySQL Databases, then enter the full database name including the account prefix.' => 'Base introuvable. Sur Hostinger, créez d’abord la base dans hPanel → Bases de données → Bases MySQL, puis saisissez le nom complet avec le préfixe du compte.',
     'Smart POS could not reach the MySQL server. Check the database Host and Port. For a Hostinger website, use the MySQL hostname shown in hPanel (commonly localhost) and port 3306.' => 'Smart POS n’a pas pu joindre le serveur MySQL. Vérifiez l’hôte et le port. Pour un site Hostinger, utilisez l’hôte MySQL indiqué dans hPanel (souvent localhost) et le port 3306.',
 ];
+

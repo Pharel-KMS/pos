@@ -2,7 +2,7 @@
 $video=setting('website_video_enabled','0')==='1'?website_video_url():null;$poster=website_video_poster_url();$autoplay=setting('website_video_autoplay','1')==='1';$loop=setting('website_video_loop','1')==='1';$muted=setting('website_video_muted','1')==='1'||$autoplay;
 $heroTitle=trim((string)setting('website_hero_title',''));$heroSub=trim((string)setting('website_hero_subtitle',''));$business=(string)setting('business_name','Smart POS');$showcase=website_showcase_image_url();
 $rotating=array_values(array_filter(array_map('trim',preg_split('/\R+/',(string)setting('website_hero_rotating_titles',''))?:[])));if(!$rotating)$rotating=[$heroTitle?:site_t('hero_1').' '.site_t('hero_2')];
-$latestTitle=trim((string)setting('website_latest_title','Watch Our Latest Stories'))?:'Watch Our Latest Stories';$latestSub=trim((string)setting('website_latest_subtitle','Step inside our world with curated looks straight from our team.'));
+$latestTitle=(trim((string)setting('website_latest_title',''))!=='')?trim((string)setting('website_latest_title','')):site_t('latest_stories');$latestSub=(trim((string)setting('website_latest_subtitle',''))!=='')?trim((string)setting('website_latest_subtitle','')):site_t('latest_stories_sub');
 ?>
 <main id="homeMain">
 <section class="hero v180-hero <?=$video?'video-enabled':''?>" style="--site-overlay:<?=e(((int)setting('website_video_overlay','58'))/100)?>">
@@ -18,3 +18,9 @@ $latestTitle=trim((string)setting('website_latest_title','Watch Our Latest Stori
 <section class="trust-bar"><div class="container trust-grid"><div class="trust-item"><div class="trust-icon"><?=ui_icon('shield-check')?></div><div><strong><?=e(site_t('secure_orders'))?></strong><span><?=e(site_t('secure_orders_sub'))?></span></div></div><div class="trust-item"><div class="trust-icon"><?=ui_icon('truck')?></div><div><strong><?=e(site_t('global_delivery'))?></strong><span><?=e(site_t('global_delivery_sub'))?></span></div></div><div class="trust-item"><div class="trust-icon"><?=ui_icon('star')?></div><div><strong><?=e(site_t('premium_quality'))?></strong><span><?=e(site_t('premium_quality_sub'))?></span></div></div><div class="trust-item"><div class="trust-icon"><?=ui_icon('heart')?></div><div><strong><?=e(site_t('personal_care'))?></strong><span><?=e(site_t('personal_care_sub'))?></span></div></div></div></section>
 <section class="section featured-products" id="featured"><div class="container"><div class="section-head"><div><p class="eyebrow"><?=e(site_t('featured'))?></p><h2><?=e(site_t('popular'))?></h2></div><p><?=e(site_t('featured_sub'))?></p></div><?php if($featured):?><div class="store-product-grid"><?php foreach($featured as $p)include __DIR__.'/_product_card.php';?></div><?php else:?><div class="site-no-products"><?=e(site_t('no_products'))?></div><?php endif;?><div class="view-all"><a class="btn btn-primary" href="<?=e(site_url('/shop'))?>"><?=e(site_t('view_collection'))?> →</a></div></div></section>
 </main>
+
+
+
+
+
+

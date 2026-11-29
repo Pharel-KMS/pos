@@ -1,0 +1,24 @@
+{
+  "name": "pos",
+  "version": "1.0.0",
+  "description": "- Public-site SVG icons now use a compact 18–20 px visual scale on phones, similar to mainstream messaging apps. - Mobile menu icons can no longer fall back to browser-default oversized SVG dimensions. - Bottom dock, About social icons, Contact icons, footer icons, wizard icons and product action icons are normalized while keeping comfortable touch targets. - PWA shell cache is refreshed so mobile browsers receive the corrected stylesheet.",
+  "main": "service-worker.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pharel-KMS/pos.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Pharel-KMS/pos/issues"
+  },
+  "homepage": "https://github.com/Pharel-KMS/pos#readme"
+}
