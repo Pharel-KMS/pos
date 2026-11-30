@@ -550,6 +550,11 @@ function role_more_sections(): array
         if(feature('debts'))$add('People','Debts','/debts'); if(feature('vouchers'))$add('People','Vouchers','/vouchers'); $add('People','Staff','/staff');
         $add('Website','View Website','/'); $add('Website','Website Orders','/website-orders'); $add('Website','Website Messages','/website-messages'); if($role==='admin')$add('Website','Website Setup','/site/setup');
         $add('Loyalty','Fidélité & Points','/loyalty');
+        $add('Loyalty','Paliers VIP','/loyalty/tiers');
+        $add('Loyalty','Règles de Points','/loyalty/rules');
+        $add('Loyalty','Récompenses','/loyalty/rewards');
+        $add('Catalogue','Attributs & Nuancier','/attributes');
+        $add('Catalogue','Arborescence Catégories','/category-hierarchy');
         $add('Management','Shift Reconciliation','/shifts'); $add('Management','Storekeeper Reconciliation','/stock-reconciliations'); $add('Management','Accounting Reports','/reports/accounting'); $add('Management','Stock Reports','/reports/stock'); $add('Management','All Reports','/reports'); $add('Management','Advanced Features','/advanced');
         if($role==='admin')$add('Management','Settings','/settings');
     } elseif($role==='accountant'){

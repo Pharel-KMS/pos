@@ -1,1 +1,0 @@
-=(trim((string)setting('website_latest_title',''))!=='')?trim((string)setting('website_latest_title','')):site_t('latest_stories');=(trim((string)setting('website_latest_subtitle',''))!=='')?trim((string)setting('website_latest_subtitle','')):site_t('latest_stories_sub');

@@ -142,6 +142,66 @@ final class LoyaltyService
     }
 
     /** Retourne le solde de points d'un client. */
+    public function recordReferral(int $customerId, string $referralCode): ?int
+    {
+        $referrer = $this->db->row('SELECT id FROM customers WHERE referral_code=? AND is_active=1 LIMIT 1', [$referralCode]);
+        if (!$referrer) return null;
+        $referrerId = (int)$referrer['id'];
+        if ($referrerId === $customerId) return null;
+        $already = (int)$this->db->value('SELECT referred_by FROM customers WHERE id=?', [$customerId]);
+        if ($already !== 0 && $already !== null) return $referrerId;
+        $this->db->query('UPDATE customers SET referred_by=? WHERE id=?', [$referrerId, $customerId]);
+        return $referrerId;
+    }
+
+    public function applyReferralRewards(int $customerId, float $saleTotal): array
+    {
+        $referredBy = (int)$this->db->value('SELECT referred_by FROM customers WHERE id=?', [$customerId]);
+        if ($referredBy <= 0) return ['applied' => false];
+
+        $firstSale = (int)$this->db->value(
+            "SELECT COUNT(*) FROM sales WHERE customer_id=? AND status='paid'",
+            [$customerId]
+        );
+        if ($firstSale > 1) return ['applied' => false, 'reason' => 'not_first_sale'];
+
+        $result = ['applied' => true, 'referrer_id' => $referredBy, 'welcome_discount' => 0, 'marraine_bonus' => 0];
+
+        $welcomeDiscount = min(5000, $saleTotal);
+        if ($welcomeDiscount > 0) {
+            $result['welcome_discount'] = $welcomeDiscount;
+            $this->db->insert('loyalty_transactions', [
+                'customer_id' => $customerId,
+                'type' => 'earn',
+                'points' => 0,
+                'reference_type' => 'referral_welcome',
+                'reference_id' => $referredBy,
+                'note' => 'Remise bienvenue filleule -'.money($welcomeDiscount).' (parrainage)',
+                'created_by' => null,
+            ]);
+        }
+
+        $marraineBonus = round($saleTotal * 0.15, 2);
+        if ($marraineBonus > 0) {
+            $result['marraine_bonus'] = $marraineBonus;
+            $this->db->insert('loyalty_transactions', [
+                'customer_id' => $referredBy,
+                'type' => 'earn',
+                'points' => 0,
+                'reference_type' => 'referral_marraine_bonus',
+                'reference_id' => $customerId,
+                'note' => 'Bonus parrainage marraine -15% ('.money($marraineBonus).') sur prochain achat',
+                'created_by' => null,
+            ]);
+            $points = (int)floor($marraineBonus / 1000);
+            if ($points > 0) {
+                $this->earnPoints($referredBy, $points, 'referral', $customerId, 'Bonus parrainage filleule');
+            }
+        }
+
+        return $result;
+    }
+
     public function pointsBalance(int $customerId): int
     {
         return (int)$this->db->value('SELECT loyalty_points_balance FROM customers WHERE id=?', [$customerId]);

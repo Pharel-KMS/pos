@@ -8,6 +8,7 @@ use SmartPOS\Services\InventoryService;
 use SmartPOS\Services\PaymentService;
 use SmartPOS\Services\LayawayService;
 use SmartPOS\Services\AccountService;
+use SmartPOS\Services\LoyaltyService;
 
 final class RetailController extends Controller
 {
@@ -166,6 +167,17 @@ final class RetailController extends Controller
     {
         $this->guard(); $this->csrf(); $cart=$this->cart(); if(!$cart){ flash('error','Your sale is empty.'); redirect(url('/sell')); }
         $total=$this->cartTotal($cart); $walkInId=walk_in_customer_id(); $customerId=(int)($_POST['customer_id'] ?? $this->selectedCustomerId()); if($customerId<=0 || !(int)($this->db->value('SELECT id FROM customers WHERE id=? AND is_active=1 LIMIT 1',[$customerId]) ?: 0)) $customerId=$walkInId; Session::set('retail_customer_id',$customerId);
+        $referralDiscount=0; $referralInfo=['applied'=>false];
+        $referralCode=trim((string)($_POST['referral_code'] ?? ''));
+        if($referralCode!=='' && $customerId!==$walkInId){
+            $loyaltySvc=new LoyaltyService($this->db);
+            $referrerId=$loyaltySvc->recordReferral($customerId,$referralCode);
+            if($referrerId){
+                $referralInfo=$loyaltySvc->applyReferralRewards($customerId,$total);
+                $referralDiscount=(float)($referralInfo['welcome_discount']??0);
+            }
+        }
+        if($referralDiscount>0){ $total=round($total-$referralDiscount,2); }
         $paymentService=new PaymentService($this->db); $shift=null;
         if(setting('require_shift','1')==='1') $shift=$paymentService->ensureShift();
         $paymentMode=(string)($_POST['payment_mode']??'single');
@@ -237,7 +249,16 @@ final class RetailController extends Controller
         $this->guard(); $sale=$this->db->row('SELECT s.*,c.name customer_name,u.name cashier_name FROM sales s LEFT JOIN customers c ON c.id=s.customer_id JOIN users u ON u.id=s.cashier_id WHERE s.id=?',[(int)$id]);
         if(!$sale) throw new \RuntimeException('Receipt not found.'); $items=$this->db->rows('SELECT * FROM sale_items WHERE sale_id=?',[(int)$id]); $payments=$this->db->rows("SELECT p.*,pb.batch_code,pb.change_method FROM payments p LEFT JOIN payment_batches pb ON pb.id=p.batch_id WHERE p.source_type='sale' AND p.source_id=? ORDER BY p.id",[(int)$id]);
         $batches=$this->db->rows("SELECT * FROM payment_batches WHERE source_type='sale' AND source_id=? ORDER BY id",[(int)$id]);
-        view('retail/receipt',['sale'=>$sale,'items'=>$items,'payments'=>$payments,'batches'=>$batches]);
+        $loyalty=null;
+        if(!empty($sale['customer_id'])){
+            $svc=new LoyaltyService($this->db);
+            $loyalty=[
+                'points_balance'=>(int)$svc->pointsBalance((int)$sale['customer_id']),
+                'vip_tier'=>(string)$svc->vipTier((int)$sale['customer_id']),
+                'points_earned'=>(int)floor((float)$sale['total']/1000),
+            ];
+        }
+        view('retail/receipt',['sale'=>$sale,'items'=>$items,'payments'=>$payments,'batches'=>$batches,'loyalty'=>$loyalty]);
     }
 
     public function returns(): void

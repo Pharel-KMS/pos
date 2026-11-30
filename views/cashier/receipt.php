@@ -88,6 +88,13 @@
 			<?=nl2br(e(setting('invoice_footer','')))?>
 		</p>
 		<?php endif;?>
+		<?php if($loyalty):?>
+		<hr class="divider">
+		<p style="text-align:center;margin-top:12px;font-size:0.9rem">
+			💎 <strong>Fidélité</strong>: +<?=e($loyalty['points_earned'])?> pts gagnés<br>
+			Solde actuel: <strong><?=e($loyalty['points_balance'])?> points</strong> (Palier: <?=e(ucfirst($loyalty['vip_tier']))?>)
+		</p>
+		<?php endif;?>
 		<div class="actions no-print">
 			<button class="btn btn-primary" onclick="print()">PRINT RECEIPT</button>
 			<a class="btn btn-secondary" href="

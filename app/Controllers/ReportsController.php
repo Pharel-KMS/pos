@@ -64,7 +64,27 @@ final class ReportsController extends Controller
     public function stock(): void
     {
         $this->stockGuard(); [$start,$end,$from,$to]=$this->range();
-        $onHand=$this->db->rows("SELECT l.name location,p.name product,p.sku,p.barcode,p.unit,ps.qty,p.cost_price,p.sale_price,(ps.qty*p.cost_price) cost_value,(ps.qty*p.sale_price) retail_value,ps.expiry_date FROM product_stock ps JOIN products p ON p.id=ps.product_id JOIN stock_locations l ON l.id=ps.location_id WHERE p.track_stock=1 ORDER BY l.name,p.name");
+        $qId=(int)($_GET['quality_id'] ?? 0) ?: null;
+        $lId=(int)($_GET['length_id'] ?? 0) ?: null;
+        $ltId=(int)($_GET['lace_type_id'] ?? 0) ?: null;
+        $cId=(int)($_GET['color_id'] ?? 0) ?: null;
+        $status=($_GET['status'] ?? '');
+        $qualities=$this->db->rows('SELECT * FROM qualities WHERE is_active=1 ORDER BY name');
+        $lengths=$this->db->rows('SELECT * FROM lengths WHERE is_active=1 ORDER BY name');
+        $laceTypes=$this->db->rows('SELECT * FROM lace_types WHERE is_active=1 ORDER BY name');
+        $colors=$this->db->rows('SELECT * FROM colors WHERE is_active=1 ORDER BY name_pos');
+        $attrWhere='';
+        $attrParams=[];
+        if($qId){$attrWhere.=' AND p.quality_id=?'; $attrParams[]=$qId;}
+        if($lId){$attrWhere.=' AND p.length_id=?'; $attrParams[]=$lId;}
+        if($ltId){$attrWhere.=' AND p.lace_type_id=?'; $attrParams[]=$ltId;}
+        if($cId){$attrWhere.=' AND p.color_id=?'; $attrParams[]=$cId;}
+        $statusWhere='';
+        if($status==='out'){$statusWhere=' AND COALESCE(ps.qty,0)<=0';}
+        elseif($status==='low'){$statusWhere=' AND COALESCE(ps.qty,0)>0 AND COALESCE(ps.qty,0)<=p.low_stock_threshold';}
+        elseif($status==='ok'){$statusWhere=' AND COALESCE(ps.qty,0)>p.low_stock_threshold';}
+        $allParams=array_merge($attrParams,[$from,$to]);
+        $onHand=$this->db->rows("SELECT l.name location,p.name product,p.sku,p.barcode,p.unit,ps.qty,p.cost_price,p.sale_price,(ps.qty*p.cost_price) cost_value,(ps.qty*p.sale_price) retail_value,ps.expiry_date,q.name quality,lgt.name length,lt.name lace_type,c.name_pos color FROM product_stock ps JOIN products p ON p.id=ps.product_id JOIN stock_locations l ON l.id=ps.location_id LEFT JOIN qualities q ON q.id=p.quality_id LEFT JOIN lengths lgt ON lgt.id=p.length_id LEFT JOIN lace_types lt ON lt.id=p.lace_type_id LEFT JOIN colors c ON c.id=p.color_id WHERE p.track_stock=1{$attrWhere}{$statusWhere} ORDER BY l.name,p.name");
         $valuation=['qty'=>array_sum(array_map(fn($r)=>(float)$r['qty'],$onHand)),'cost'=>array_sum(array_map(fn($r)=>(float)$r['cost_value'],$onHand)),'retail'=>array_sum(array_map(fn($r)=>(float)$r['retail_value'],$onHand))];
         $low=$this->db->rows("SELECT p.name,p.unit,p.low_stock_threshold,l.name location,COALESCE(ps.qty,0) qty FROM products p JOIN stock_locations l ON l.is_active=1 LEFT JOIN product_stock ps ON ps.product_id=p.id AND ps.location_id=l.id WHERE p.is_active=1 AND p.track_stock=1 AND COALESCE(ps.qty,0)<=p.low_stock_threshold AND COALESCE(ps.qty,0)>0 ORDER BY qty LIMIT 200");
         $out=$this->db->rows("SELECT p.name,p.sku,p.barcode,p.unit,l.name location,COALESCE(ps.qty,0) qty FROM products p JOIN stock_locations l ON l.is_active=1 LEFT JOIN product_stock ps ON ps.product_id=p.id AND ps.location_id=l.id WHERE p.is_active=1 AND p.track_stock=1 AND COALESCE(ps.qty,0)<=0 ORDER BY p.name,l.name LIMIT 300");
@@ -76,7 +96,7 @@ final class ReportsController extends Controller
         $losses=$this->db->rows("SELECT w.created_at,p.name product,l.name location,w.loss_type,w.qty,p.cost_price,(w.qty*p.cost_price) value,w.reason FROM wastage w JOIN products p ON p.id=w.product_id JOIN stock_locations l ON l.id=w.location_id WHERE w.created_at BETWEEN ? AND ? ORDER BY w.id DESC",[$from,$to]);
         $reserved=$this->db->rows("SELECT p.name product,p.sku,p.barcode,p.unit,l.name location,SUM(si.qty) reserved_qty,SUM(si.cost_price*si.qty) cost_value,SUM(si.line_total) retail_value,COUNT(DISTINCT lp.id) plans FROM layaway_plans lp JOIN sale_items si ON si.sale_id=lp.sale_id JOIN products p ON p.id=si.product_id JOIN stock_locations l ON l.id=lp.stock_location_id WHERE lp.status IN ('active','ready') GROUP BY si.product_id,p.name,p.sku,p.barcode,p.unit,l.id,l.name ORDER BY l.name,p.name");
         $websiteReserved=$this->db->rows("SELECT p.name product,p.sku,p.barcode,p.unit,l.name location,SUM(woi.qty) reserved_qty,SUM(woi.cost_price*woi.qty) cost_value,SUM(woi.line_total) retail_value,COUNT(DISTINCT wo.id) orders FROM website_orders wo JOIN website_order_items woi ON woi.website_order_id=wo.id JOIN products p ON p.id=woi.product_id JOIN stock_locations l ON l.id=COALESCE(woi.stock_location_id,wo.stock_location_id) WHERE wo.status IN ('pending','confirmed','assigned','awaiting_payment') AND COALESCE(woi.reservation_active,1)=1 GROUP BY woi.product_id,p.name,p.sku,p.barcode,p.unit,l.id,l.name ORDER BY l.name,p.name");
-        render('reports/stock',['title'=>'Stock Reports','start'=>$start,'end'=>$end,'onHand'=>$onHand,'valuation'=>$valuation,'low'=>$low,'out'=>$out,'expiry'=>$expiry,'moves'=>$moves,'counts'=>$counts,'productSales'=>$productSales,'purchases'=>$purchases,'losses'=>$losses,'reserved'=>$reserved,'websiteReserved'=>$websiteReserved]);
+        render('reports/stock',['title'=>'Stock Reports','start'=>$start,'end'=>$end,'onHand'=>$onHand,'valuation'=>$valuation,'low'=>$low,'out'=>$out,'expiry'=>$expiry,'moves'=>$moves,'counts'=>$counts,'productSales'=>$productSales,'purchases'=>$purchases,'losses'=>$losses,'reserved'=>$reserved,'websiteReserved'=>$websiteReserved,'qualities'=>$qualities,'lengths'=>$lengths,'laceTypes'=>$laceTypes,'colors'=>$colors,'qId'=>$qId,'lId'=>$lId,'ltId'=>$ltId,'cId'=>$cId,'status'=>$status]);
     }
 
     public function hospitality(): void

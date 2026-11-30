@@ -37,7 +37,7 @@ use SmartPOS\Controllers\SiteController;
 use SmartPOS\Controllers\WebsiteOrderController;
 use SmartPOS\Controllers\WebsiteMessageController;
 use SmartPOS\Controllers\LoyaltyController;
-
+use SmartPOS\Controllers\AttributesController;
 $r=new Router();
 $r->get('/',[SiteController::class,'home']); $r->get('/site-media/video',[SiteController::class,'video']); $r->get('/site-media/poster',[SiteController::class,'poster']); $r->get('/site-media/showcase',[SiteController::class,'showcase']); $r->get('/site-media/about-image',[SiteController::class,'aboutImage']); $r->get('/site-media/story/{id}',[SiteController::class,'storyVideo']); $r->get('/site-media/story-poster/{id}',[SiteController::class,'storyPoster']); $r->get('/shop',[SiteController::class,'shop']); $r->get('/menu',[SiteController::class,'menu']); $r->get('/my-order',[SiteController::class,'myOrder']); $r->get('/site-product/{id}',[SiteController::class,'product']); $r->post('/quick-order',[SiteController::class,'quickOrder']); $r->get('/cart',[SiteController::class,'cart']); $r->post('/cart/add',[SiteController::class,'addCart']); $r->post('/cart/update',[SiteController::class,'updateCart']); $r->get('/checkout',[SiteController::class,'checkout']); $r->post('/checkout',[SiteController::class,'placeOrder']); $r->get('/about',[SiteController::class,'about']); $r->get('/contact',[SiteController::class,'contact']); $r->post('/contact',[SiteController::class,'sendMessage']); $r->post('/site-language',[SiteController::class,'language']);
 $r->get('/login',[AuthController::class,'loginForm']); $r->post('/login',[AuthController::class,'login']); $r->get('/logout',[AuthController::class,'logout']); $r->post('/language',[AuthController::class,'language']);
@@ -56,6 +56,28 @@ $r->get('/station/{station}',[StationController::class,'index']); $r->post('/sta
 $r->get('/cashier',[CashierController::class,'index']); $r->get('/cashier/payment/{id}',[CashierController::class,'payment']); $r->post('/cashier/pay',[CashierController::class,'pay']); $r->get('/receipt/order/{id}',[CashierController::class,'receipt']); $r->get('/cashier/shift',[CashierController::class,'shift']); $r->post('/cashier/shift/start',[CashierController::class,'startShift']); $r->post('/cashier/shift/close',[CashierController::class,'closeShift']);
 
 $r->post('/products/scan',[CatalogController::class,'scanLookup']); $r->get('/products',[CatalogController::class,'products']); $r->get('/products/new',[CatalogController::class,'form']); $r->get('/products/edit/{id}',[CatalogController::class,'form']); $r->post('/products/save',[CatalogController::class,'save']); $r->post('/products/gallery/delete/{id}',[CatalogController::class,'deleteGalleryImage']); $r->get('/products/label/{id}',[CatalogController::class,'label']); $r->get('/categories',[CatalogController::class,'categories']); $r->post('/categories/save',[CatalogController::class,'saveCategory']); $r->post('/categories/quick',[CatalogController::class,'quickCategory']); $r->get('/products/recipe/{id}',[CatalogController::class,'recipe']); $r->post('/products/recipe/add',[CatalogController::class,'addRecipe']); $r->post('/products/recipe/remove',[CatalogController::class,'removeRecipe']);
+$r->get('/attributes',[AttributesController::class,'index']); $r->get('/attributes/new',[AttributesController::class,'new']); $r->get('/attributes/edit/{id}',[AttributesController::class,'edit']); $r->post('/attributes/save',[AttributesController::class,'save']); $r->post('/attributes/delete/{id}',[AttributesController::class,'delete']); $r->get('/attributes/{id}/values',[AttributesController::class,'values']); $r->post('/attributes/{id}/values/save',[AttributesController::class,'saveValue']); $r->post('/attributes/{id}/values/delete/{valueId}',[AttributesController::class,'deleteValue']); $r->get('/category-hierarchy',[AttributesController::class,'categoryTree']);
+$r->get('/category-hierarchy/new',[AttributesController::class,'categoryNew']);
+$r->get('/category-hierarchy/edit/{id}',[AttributesController::class,'categoryEdit']);
+$r->post('/category-hierarchy/save',[AttributesController::class,'categorySave']);
+$r->post('/category-hierarchy/delete/{id}',[AttributesController::class,'categoryDelete']);
+
+// Administration fidélité : paliers, règles, récompenses
+$r->get('/loyalty/tiers',[LoyaltyController::class,'tiers']);
+$r->get('/loyalty/tiers/new',[LoyaltyController::class,'tierNew']);
+$r->get('/loyalty/tiers/edit/{id}',[LoyaltyController::class,'tierEdit']);
+$r->post('/loyalty/tiers/save',[LoyaltyController::class,'tierSave']);
+$r->post('/loyalty/tiers/delete/{id}',[LoyaltyController::class,'tierDelete']);
+$r->get('/loyalty/rules',[LoyaltyController::class,'rules']);
+$r->get('/loyalty/rules/new',[LoyaltyController::class,'ruleNew']);
+$r->get('/loyalty/rules/edit/{id}',[LoyaltyController::class,'ruleEdit']);
+$r->post('/loyalty/rules/save',[LoyaltyController::class,'ruleSave']);
+$r->post('/loyalty/rules/delete/{id}',[LoyaltyController::class,'ruleDelete']);
+$r->get('/loyalty/rewards',[LoyaltyController::class,'rewards']);
+$r->get('/loyalty/rewards/new',[LoyaltyController::class,'rewardNew']);
+$r->get('/loyalty/rewards/edit/{id}',[LoyaltyController::class,'rewardEdit']);
+$r->post('/loyalty/rewards/save',[LoyaltyController::class,'rewardSave']);
+$r->post('/loyalty/rewards/delete/{id}',[LoyaltyController::class,'rewardDelete']);
 
 $r->get('/stock',[StockController::class,'index']); $r->get('/stock/locations',[StockController::class,'locations']); $r->post('/stock/locations',[StockController::class,'saveLocation']); $r->get('/stock/transfer',[StockController::class,'transferForm']); $r->post('/stock/transfer',[StockController::class,'transfer']); $r->post('/stock/adjust',[StockController::class,'adjust']); $r->get('/stock/count',[StockController::class,'countForm']); $r->post('/stock/count',[StockController::class,'count']); $r->get('/stock/loss',[StockController::class,'lossForm']); $r->post('/stock/loss',[StockController::class,'loss']);
 $r->get('/purchases',[PurchaseController::class,'index']); $r->get('/purchases/new',[PurchaseController::class,'create']); $r->post('/purchases',[PurchaseController::class,'store']); $r->get('/expenses',[ExpenseController::class,'index']); $r->post('/expenses',[ExpenseController::class,'store']);

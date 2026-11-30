@@ -17,3 +17,5 @@ config/*.php
 *~
 Thumbs.db
 .DS_Store
+
+node_modules/

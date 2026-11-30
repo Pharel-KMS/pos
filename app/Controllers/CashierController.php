@@ -141,7 +141,16 @@ final class CashierController extends Controller
         $items=$this->db->rows("SELECT * FROM order_items WHERE order_id=? AND status!='cancelled' ORDER BY id",[(int)$id]);
         $payments=$this->db->rows("SELECT p.*,pb.batch_code,pb.change_method FROM payments p LEFT JOIN payment_batches pb ON pb.id=p.batch_id WHERE p.source_type='order' AND p.source_id=? ORDER BY p.id",[(int)$id]);
         $batches=$this->db->rows("SELECT * FROM payment_batches WHERE source_type='order' AND source_id=? ORDER BY id",[(int)$id]);
-        view('cashier/receipt',['order'=>$order,'items'=>$items,'payments'=>$payments,'batches'=>$batches]);
+        $loyalty=null;
+        if(!empty($order['customer_id'])){
+            $svc=new \SmartPOS\Services\LoyaltyService($this->db);
+            $loyalty=[
+                'points_balance'=>(int)$svc->pointsBalance((int)$order['customer_id']),
+                'vip_tier'=>(string)$svc->vipTier((int)$order['customer_id']),
+                'points_earned'=>(int)floor((float)$order['total']/1000),
+            ];
+        }
+        view('cashier/receipt',['order'=>$order,'items'=>$items,'payments'=>$payments,'batches'=>$batches,'loyalty'=>$loyalty]);
     }
 
     public function shift(): void

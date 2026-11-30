@@ -148,10 +148,16 @@ CREATE TABLE customers (
   notes TEXT NULL,
   total_spent DECIMAL(14,2) NOT NULL DEFAULT 0,
   last_visit_at DATETIME NULL,
+  referral_code VARCHAR(60) NULL,
+  vip_tier VARCHAR(20) NULL DEFAULT 'bronze',
+  loyalty_points_balance INT NOT NULL DEFAULT 0,
+  referred_by INT UNSIGNED NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY(id), KEY idx_customer_phone(phone), KEY idx_customer_active(is_active), KEY idx_customer_town(town), KEY idx_customer_quarter(quarter)
+  PRIMARY KEY(id), KEY idx_customer_phone(phone), KEY idx_customer_active(is_active), KEY idx_customer_town(town), KEY idx_customer_quarter(quarter),
+  KEY idx_customer_referred_by(referred_by),
+  CONSTRAINT fk_customer_referred_by FOREIGN KEY(referred_by) REFERENCES customers(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE campaigns (
@@ -1377,5 +1383,329 @@ CREATE TABLE website_messages (
   CONSTRAINT fk_web_message_customer FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE SET NULL,
   CONSTRAINT fk_web_message_user FOREIGN KEY(handled_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLES POUR RÉFÉRENTIEL ATTRIBUTS ET NUANCIER (Cheveux)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS product_attributes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  name_fr VARCHAR(100) NOT NULL,
+  attribute_type ENUM('color_swatch','select','text','number') NOT NULL DEFAULT 'select',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  UNIQUE KEY uk_product_attributes_name(name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS product_attribute_values (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  attribute_id INT UNSIGNED NOT NULL,
+  value VARCHAR(100) NOT NULL,
+  value_fr VARCHAR(100) NOT NULL,
+  color_code VARCHAR(7) NULL,
+  css_swatch TEXT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_attribute_values_attribute(attribute_id),
+  CONSTRAINT fk_attribute_values_attribute FOREIGN KEY(attribute_id) REFERENCES product_attributes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS product_attribute_assignments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_id INT UNSIGNED NOT NULL,
+  attribute_id INT UNSIGNED NOT NULL,
+  attribute_value_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  UNIQUE KEY uk_product_attribute_assignment(product_id, attribute_id),
+  KEY idx_assignments_product(product_id),
+  KEY idx_assignments_attribute(attribute_id),
+  KEY idx_assignments_value(attribute_value_id),
+  CONSTRAINT fk_assignments_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE,
+  CONSTRAINT fk_assignments_attribute FOREIGN KEY(attribute_id) REFERENCES product_attributes(id) ON DELETE CASCADE,
+  CONSTRAINT fk_assignments_value FOREIGN KEY(attribute_value_id) REFERENCES product_attribute_values(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLES POUR HIÉRARCHIE DE CATÉGORISATION (4 niveaux)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS category_hierarchy (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  parent_id INT UNSIGNED NULL,
+  name VARCHAR(100) NOT NULL,
+  name_fr VARCHAR(100) NOT NULL,
+  slug VARCHAR(120) NOT NULL,
+  level TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  business_scope ENUM('retail','hospitality','both') NOT NULL DEFAULT 'retail',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_hierarchy_parent(parent_id),
+  KEY idx_hierarchy_slug(slug),
+  CONSTRAINT fk_hierarchy_parent FOREIGN KEY(parent_id) REFERENCES category_hierarchy(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLES POUR SYSTÈME DE FIDÉLISATION CLIENT
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS loyalty_tiers (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  name_fr VARCHAR(50) NOT NULL,
+  min_points INT UNSIGNED NOT NULL DEFAULT 0,
+  min_spent DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  min_purchases INT UNSIGNED NOT NULL DEFAULT 0,
+  discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  benefits TEXT NULL,
+  color_code VARCHAR(7) NULL DEFAULT '#CCCCCC',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS loyalty_rules (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  name_fr VARCHAR(100) NOT NULL,
+  action_type ENUM('purchase','referral','birthday','review','signup') NOT NULL DEFAULT 'purchase',
+  points_amount INT UNSIGNED NOT NULL DEFAULT 0,
+  conditions JSON NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS loyalty_rewards (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  name_fr VARCHAR(100) NOT NULL,
+  points_cost INT UNSIGNED NOT NULL DEFAULT 0,
+  reward_type ENUM('discount','free_product','voucher','service') NOT NULL DEFAULT 'discount',
+  value DECIMAL(12,2) NULL,
+  product_id INT UNSIGNED NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_rewards_product(product_id),
+  CONSTRAINT fk_rewards_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS customer_loyalty_history (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  customer_id INT UNSIGNED NOT NULL,
+  points_change INT NOT NULL DEFAULT 0,
+  reason VARCHAR(255) NOT NULL,
+  reference_type ENUM('purchase','referral','birthday','review','adjustment','reward_redeemed') NOT NULL DEFAULT 'purchase',
+  reference_id INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_loyalty_history_customer(customer_id),
+  KEY idx_loyalty_history_created(created_at),
+  CONSTRAINT fk_loyalty_history_customer FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- COLONNES SUPPLÉMENTAIRES POUR FIDÉLISATION (clients existants)
+-- ============================================================
+
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS loyalty_points_balance INT NOT NULL DEFAULT 0 AFTER loyalty_points;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS vip_tier VARCHAR(20) NULL DEFAULT 'bronze' AFTER loyalty_level;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS referral_code VARCHAR(40) NULL AFTER phone;
+
+-- ============================================================
+-- TABLE DES TRANSACTIONS DE FIDÉLITÉ
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS loyalty_transactions (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  customer_id INT UNSIGNED NOT NULL,
+  type ENUM('earn','redeem','adjustment') NOT NULL DEFAULT 'earn',
+  points INT NOT NULL DEFAULT 0,
+  reference_type ENUM('purchase','referral','birthday','review','adjustment','reward_redeemed') NOT NULL DEFAULT 'purchase',
+  reference_id INT UNSIGNED NULL,
+  note VARCHAR(255) NULL,
+  created_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_loyalty_transactions_customer(customer_id),
+  KEY idx_loyalty_transactions_created(created_at),
+  CONSTRAINT fk_loyalty_transactions_customer FOREIGN KEY(customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_loyalty_transactions_user FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- TABLES RÉFÉRENTIEL CHEVEUX (qualities, lengths, lace_types, colors)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS qualities (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  code VARCHAR(20) NOT NULL,
+  description TEXT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  UNIQUE KEY uk_qualities_code(code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS lengths (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(20) NOT NULL,
+  value_inches INT NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  UNIQUE KEY uk_lengths_value(value_inches)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS lace_types (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  category ENUM('closure','frontal','full_lace','no_lace','bundles') NOT NULL DEFAULT 'closure',
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS colors (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name_pos VARCHAR(100) NOT NULL,
+  name_fr VARCHAR(100) NOT NULL,
+  usinier_code VARCHAR(20) NULL,
+  category ENUM('solid','ombre','piano') NOT NULL DEFAULT 'solid',
+  color_code VARCHAR(7) NULL,
+  css_swatch TEXT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(id),
+  KEY idx_colors_category(category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- COLONNES ATTRIBUTS CHEVEUX sur produits
+-- ============================================================
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS quality_id INT UNSIGNED NULL AFTER category_id;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS length_id INT UNSIGNED NULL AFTER quality_id;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS lace_type_id INT UNSIGNED NULL AFTER length_id;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS color_id INT UNSIGNED NULL AFTER lace_type_id;
+
+-- ============================================================
+-- DONNÉES DE RÉFÉRENCE — QUALITÉS CHEVEUX
+-- ============================================================
+
+INSERT IGNORE INTO qualities (name, code, description, sort_order, is_active) VALUES
+('Raw Hair', 'RAW', 'Cheveux 100 % bruts, non traités chimiquement, provenant d\'un seul donneur.', 1, 1),
+('Virgin Hair', 'VIR', 'Cheveux vierges à cuticules intactes, jamais colorés ni décolorés avant usine.', 2, 1),
+('Remy Hair', 'REM', 'Cheveux naturels dont les cuticules sont alignées dans le même sens.', 3, 1),
+('Double Drawn', 'DBL', 'Épaisseur uniforme de la racine jusqu\'aux pointes (sans cheveux courts).', 4, 1),
+('Single Drawn', 'SGL', 'Épaisseur naturelle, plus fine vers les pointes.', 5, 1),
+('Human Hair Blend', 'HHB', 'Mélange de cheveux naturels et de fibres thermorésistantes haut de gamme.', 6, 1),
+('Synthetic / Fibre', 'SYN', 'Cheveux 100 % synthétiques.', 7, 1),
+('Grade 8A', 'G8A', 'Grade commercial 8A.', 8, 1),
+('Grade 10A', 'G10A', 'Grade commercial 10A.', 9, 1),
+('Grade 12A', 'G12A', 'Grade commercial 12A.', 10, 1),
+('Grade 13A', 'G13A', 'Grade commercial 13A.', 11, 1),
+('Grade 15A', 'G15A', 'Grade commercial 15A.', 12, 1);
+
+-- ============================================================
+-- DONNÉES DE RÉFÉRENCE — TAILLES / LONGUEURS (pouces)
+-- ============================================================
+
+INSERT IGNORE INTO lengths (name, value_inches, sort_order, is_active) VALUES
+('06"', 6, 1, 1),
+('08"', 8, 2, 1),
+('10"', 10, 3, 1),
+('12"', 12, 4, 1),
+('14"', 14, 5, 1),
+('16"', 16, 6, 1),
+('18"', 18, 7, 1),
+('20"', 20, 8, 1),
+('22"', 22, 9, 1),
+('24"', 24, 10, 1),
+('26"', 26, 11, 1),
+('28"', 28, 12, 1),
+('30"', 30, 13, 1),
+('32"', 32, 14, 1),
+('34"', 34, 15, 1),
+('36"', 36, 16, 1),
+('38"', 38, 17, 1),
+('40"', 40, 18, 1);
+
+-- ============================================================
+-- DONNÉES DE RÉFÉRENCE — TYPES DE LACE (Doc 4)
+-- ============================================================
+
+INSERT IGNORE INTO lace_types (name, category, sort_order, is_active) VALUES
+('Closure 2x6', 'closure', 1, 1),
+('Closure 4x4', 'closure', 2, 1),
+('Closure 5x5', 'closure', 3, 1),
+('Closure 6x6', 'closure', 4, 1),
+('Closure 7x7', 'closure', 5, 1),
+('Frontal 13x4', 'frontal', 6, 1),
+('Frontal 13x6', 'frontal', 7, 1),
+('Frontal 360', 'frontal', 8, 1),
+('Full Lace', 'full_lace', 9, 1),
+('Lace Standard', 'full_lace', 10, 1),
+('Bandeau (Headband)', 'no_lace', 11, 1),
+('U-Part', 'no_lace', 12, 1),
+('V-Part', 'no_lace', 13, 1),
+('Half Wig', 'no_lace', 14, 1),
+('Bundles (Mèches)', 'bundles', 15, 1);
+
+-- ============================================================
+-- DONNÉES DE RÉFÉRENCE — NUANCIER COULEURS (Doc 4)
+-- Catégorie A : Couleurs Unies (solids)
+-- Catégorie B : Ombrés & Racines Foncées (ombre)
+-- Catégorie C : Mélanges, Balayages & Pianos (piano)
+-- ============================================================
+
+INSERT IGNORE INTO colors (name_pos, name_fr, usinier_code, category, color_code, css_swatch, sort_order, is_active) VALUES
+('Noir Corbeau #1', 'Noir Corbeau', '#1', 'solid', '#0B0B0C', NULL, 1, 1),
+('Noir Naturel #1B', 'Noir Naturel', '#1B', 'solid', '#1C1917', NULL, 2, 1),
+('Marron Foncé #2', 'Marron Foncé', '#2', 'solid', '#2C1E16', NULL, 3, 1),
+('Chocolat #4', 'Chocolat', '#4', 'solid', '#4A2E1B', NULL, 4, 1),
+('Marron Clair #6/#8', 'Marron Clair', '#6/#8', 'solid', '#6F472B', NULL, 5, 1),
+('Miel / Blond Doré #27', 'Miel / Blond Doré', '#27', 'solid', '#B8864B', NULL, 6, 1),
+('Auburn / Cuivré #30', 'Auburn / Cuivré', '#30', 'solid', '#8C4626', NULL, 7, 1),
+('Cajun / Roux Intense #33/#35', 'Cajun / Roux Intense', '#33/#35', 'solid', '#9E331E', NULL, 8, 1),
+('Orange / Carotte', 'Orange / Carotte', 'Ginger / #350', 'solid', '#D95B26', NULL, 9, 1),
+('Bordeaux / Rouge #99J', 'Bordeaux / Rouge', '#99J', 'solid', '#591522', NULL, 10, 1),
+('Blond Platine #613', 'Blond Platine', '#613', 'solid', '#F2E2BA', NULL, 11, 1),
+('Gris / Argent', 'Gris / Argent', 'Grey / Silver', 'solid', '#9EA3A8', NULL, 12, 1),
+('Bleu Nuit', 'Bleu Nuit', 'Midnight Blue', 'solid', '#131E3A', NULL, 13, 1),
+('Vert Emerald', 'Vert Emerald', 'Green', 'solid', '#14452F', NULL, 14, 1),
+('Violet Deep Purple', 'Violet Deep Purple', '', 'solid', '#431C53', NULL, 15, 1),
+('Noir Marron 1B/4', 'Noir Marron', '1B/4', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 40%, #4A2E1B 100%)', 16, 1),
+('Brown Tips 1B/27 / 1B/30', 'Brown Tips', '1B/27 / 1B/30', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 50%, #9E5830 100%)', 17, 1),
+('Brown Tips Clair 1B/27', 'Brown Tips Clair', '1B/27', 'ombre', '#2C1E16', 'linear-gradient(180deg, #2C1E16 45%, #C9965B 100%)', 18, 1),
+('Noir Carotte 1B/350', 'Noir Carotte', '1B/350', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 45%, #D95B26 100%)', 19, 1),
+('Noir Miel 1B/27', 'Noir Miel', '1B/27', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 45%, #B8864B 100%)', 20, 1),
+('Noir Or 1B/Gold', 'Noir Or', '1B/Gold', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 45%, #D4AF37 100%)', 21, 1),
+('Noir Gris 1B/Grey', 'Noir Gris', '1B/Grey', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 45%, #9EA3A8 100%)', 22, 1),
+('Bordeaux Sombre 1B/99J', 'Bordeaux Sombre', '1B/99J', 'ombre', '#1C1917', 'linear-gradient(180deg, #1C1917 40%, #591522 100%)', 23, 1),
+('Piano Marron P4/27', 'Piano Marron', 'P4/27', 'piano', '#4A2E1B', 'repeating-linear-gradient(90deg, #4A2E1B 0px, #4A2E1B 6px, #B8864B 6px, #B8864B 12px)', 24, 1),
+('Piano Or P1B/Gold', 'Piano Or', 'P1B/Gold', 'piano', '#1C1917', 'repeating-linear-gradient(90deg, #1C1917 0px, #1C1917 6px, #D4AF37 6px, #D4AF37 12px)', 25, 1),
+('Piano Carotte P1B/350', 'Piano Carotte', 'P1B/350', 'piano', '#1C1917', 'repeating-linear-gradient(90deg, #1C1917 0px, #1C1917 6px, #D95B26 6px, #D95B26 12px)', 26, 1),
+('Marron avec Blond Devant 4 + 613', 'Marron avec Blond Devant', '4 + 613', 'piano', '#4A2E1B', 'linear-gradient(90deg, #F2E2BA 0%, #4A2E1B 25%, #4A2E1B 75%, #F2E2BA 100%)', 27, 1),
+('Brown Orange 4/350', 'Brown Orange', '4/350', 'piano', '#4A2E1B', 'linear-gradient(135deg, #4A2E1B 20%, #D95B26 80%)', 28, 1),
+('Brown Orange Clair 8/350', 'Brown Orange Clair', '8/350', 'piano', '#6F472B', 'linear-gradient(135deg, #6F472B 20%, #E87A3E 80%)', 29, 1),
+('Orange Lumière 350/27', 'Orange Lumière', '350/27', 'piano', '#D95B26', 'linear-gradient(135deg, #D95B26 30%, #E09F5A 80%)', 30, 1),
+('Trois Tons 1B/4/27', 'Trois Tons', '1B/4/27', 'piano', '#1C1917', 'linear-gradient(180deg, #1C1917 25%, #4A2E1B 60%, #B8864B 100%)', 31, 1);
 
 SET FOREIGN_KEY_CHECKS=1;

@@ -20,5 +20,8 @@
   "bugs": {
     "url": "https://github.com/Pharel-KMS/pos/issues"
   },
-  "homepage": "https://github.com/Pharel-KMS/pos#readme"
+  "homepage": "https://github.com/Pharel-KMS/pos#readme",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  }
 }

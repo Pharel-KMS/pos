@@ -156,6 +156,11 @@ $moreIcons = [
     "/messages" => "mail",
     "/profile" => "user",
     "/logout" => "log-out",
+    "/attributes" => "sliders",
+    "/category-hierarchy" => "sitemap",
+    "/loyalty/tiers" => "award",
+    "/loyalty/rules" => "list",
+    "/loyalty/rewards" => "gift",
 ];
 
 $moreIcon = function (string $href) use ($moreIcons): string {

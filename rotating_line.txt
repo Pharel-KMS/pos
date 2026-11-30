@@ -1,1 +1,0 @@
-$rotating=array_values(array_filter(array_map('trim',preg_split('/\R+/',(string)setting('website_hero_rotating_titles',''))?:[])));if(!$rotating)$rotating=[$heroTitle?:site_t('hero_1').' '.site_t('hero_2')];
